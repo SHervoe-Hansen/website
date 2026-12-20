@@ -36,7 +36,9 @@ abstract: Solvent environment may significantly affect the equilibria involving 
 # Summary. An optional shortened abstract.
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
-tags: [OpenMM, Molecular dynamics, ERmod, Solvation free energy, Salts, Open access]
+tags: [OpenMM, Molecular dynamics, ERmod, Solvation free energy, Salts]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [methods, solvation]
 
 # Display this page in the Featured widget?
 featured: true

@@ -17,7 +17,7 @@ authors:
 #  - 'Equal contribution'
 #  - 'Equal contribution'
 
-date: '2021-03-17'
+date: '2021-03-18'
 doi: '10.1021/acs.biomac.0c01765'
 
 # Schedule page publish date (NOT publication's date).
@@ -39,6 +39,8 @@ abstract: Re-entrant condensation results in the formation of a condensed protei
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [Monte Carlo simulations, Aggregation, Protein, SAXS, Salts, Open access]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [assembly, solvation]
 
 # Display this page in the Featured widget?
 featured: false

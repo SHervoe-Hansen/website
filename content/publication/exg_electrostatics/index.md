@@ -43,6 +43,8 @@ abstract: Electrostatic forces are important for protein folding and are favored
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [Molecular dynamics, Titration, pH, NMR spectroscopy, Protein]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [ph]
 
 # Display this page in the Featured widget?
 featured: true

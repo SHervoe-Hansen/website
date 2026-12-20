@@ -27,14 +27,16 @@ publication_types: ['2']
 
 # Publication name and optional abbreviated publication name.
 publication: In *ACS Physical Chemistry Au*
-publication_short: In *ACS Phys. Chem. Au.*
+publication_short: In *ACS Phys. Chem. Au*
 
-abstract: Insulin fibrillation poses a major challenge for protein therapeutics, yet the molecular origins of its strong pH dependence remain incompletely understood. Here we employ constant-pH molecular dynamics simulations to quantify residue-specific protonation behavior in native monomeric insulin and in fibrils of increasing size. While the native monomer exhibits largely uncoupled titration with modest p<it>K</it><sub>a</sub> perturbations, conversion to the fibrillar fold induces systematic upshifts of acidic residues driven by partial desolvation and reduced dielectric screening. Upon self-association, strong electrostatic coupling emerges between neighboring glutamate residues aligned along the fibril axis, giving rise to cooperative and multistep titration behavior. In fibril assemblies, central residues consistently deprotonate first, despite residing in partially solvent-shielded environments within the fibril core, indicating that collective electrostatic frustration overrides simple solvent accessibility effects. This cooperative charge redistribution is accompanied by a progressive loss of intermonomer contacts, revealing pH-dependent weakening of fibril cohesion. Together, our results demonstrate that insulin fibrillation is governed by collective electrostatics that arises only after conformational rearrangement and assembly, providing an atomistic framework for understanding pH-regulated amyloid stability. 
+abstract: Insulin fibrillation poses a major challenge for protein therapeutics, yet the molecular origins of its strong pH dependence remain incompletely understood. Here we employ constant-pH molecular dynamics simulations to quantify residue-specific protonation behavior in native monomeric insulin and in fibrils of increasing size. While the native monomer exhibits largely uncoupled titration with modest p<i>K</i><sub>a</sub> perturbations, conversion to the fibrillar fold induces systematic upshifts of acidic residues driven by partial desolvation and reduced dielectric screening. Upon self-association, strong electrostatic coupling emerges between neighboring glutamate residues aligned along the fibril axis, giving rise to cooperative and multistep titration behavior. In fibril assemblies, central residues consistently deprotonate first, despite residing in partially solvent-shielded environments within the fibril core, indicating that collective electrostatic frustration overrides simple solvent accessibility effects. This cooperative charge redistribution is accompanied by a progressive loss of intermonomer contacts, revealing pH-dependent weakening of fibril cohesion. Together, our results demonstrate that insulin fibrillation is governed by collective electrostatics that arises only after conformational rearrangement and assembly, providing an atomistic framework for understanding pH-regulated amyloid stability. 
 
 # Summary. An optional shortened abstract.
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
-tags: [Constant pH Molecular Dynamics, Acid-base chemistry, Amber, Insulin]
+tags: [Constant pH Molecular Dynamics, Acid-base chemistry, Amber, Insulin, Open access]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [ph, assembly]
 
 # Display this page in the Featured widget?
 featured: true
@@ -59,7 +61,7 @@ url_video: ''
 # Featured image
 # To use, add an image named `featured.jpg/png` to your page's folder.
 image:
-  caption: 'Image credit: [**J. Chem. Theory Comput.**](https://doi.org/10.1021/acs.jctc.4c01000)'
+  caption: 'Image credit: [**ACS Phys. Chem. Au**](https://doi.org/10.1021/acsphyschemau.6c00045)'
   focal_point: ''
   preview_only: false
 
@@ -79,3 +81,5 @@ image:
 #slides: example
 ---
 
+The titration data behind this paper can be explored here:
+[titrate an insulin fibril](/research/fibril-explorer/).

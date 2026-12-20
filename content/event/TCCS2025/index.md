@@ -1,8 +1,12 @@
 ---
-title: Theoretical Chemistry of Condensation Systems 2025
+title: Theoretical Chemistry of Condensed Systems 2025
+# Short link for posters and slides: hervoe.dk/tccs25. Never change it once printed.
+short: tccs25
+# Keeps the original URL from before the name was corrected.
+slug: theoretical-chemistry-of-condensation-systems-2025
 
-event: Theoretical Chemistry of Condensation Systems 2025
-event_url: https://sites.google.com/site/masahirohigashi0726/kenkyukai
+event: Theoretical Chemistry of Condensed Systems 2025
+event_url: https://sites.google.com/site/masahirohigashi0726/kenkyukai/rireki
 
 location: Okinawa Prefecture Municipal Community Hall
 address:
@@ -38,11 +42,11 @@ tags: []
 featured: True
 
 image:
-  caption: 'Image credit: **Stefan-Hervø-Hansen**'
+  caption: 'Image credit: **Stefan Hervø-Hansen**'
   focal_point: Right
 
 url_code: ''
-url_pdf: 'https://github.com/SHervoe-Hansen/website/blob/main/content/event/TCCS2025/Poster_Okinawa2025_reduced.pdf' 
+url_pdf: 'Poster_Okinawa2025_reduced.pdf'
 url_slides: ''
 url_video: ''
 
@@ -58,9 +62,8 @@ slides: ""
 #   Simply enter your project's folder or file name without extension.
 #   E.g. `projects = ["internal-project"]` references `content/project/deep-learning/index.md`.
 #   Otherwise, set `projects = []`.
-projects = []:
 ---
 
 {{% callout note %}}
-Click on the **PDF** button above to view the poster.
+Click on the **Poster** button above to view the poster.
 {{% /callout %}}

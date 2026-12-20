@@ -32,7 +32,7 @@ authors:
   - admin
 
 tags:
-  - Front Cover
+  - Back Cover
   - Article
   - Blender
 

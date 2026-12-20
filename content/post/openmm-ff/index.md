@@ -3,7 +3,7 @@ title: OpenMM Tricks and Guides
 subtitle: Easy development of OpenMM formatted force fields.
 
 # Summary for listings and search engines
-summary: Easy development of OpenMM formatted force fields and conversion of AMBER & Gromacs formats to openMM. 
+summary: Easy development of OpenMM formatted force fields and conversion of AMBER & Gromacs formats to OpenMM. 
 
 # Link this post with a project
 projects: []
@@ -41,7 +41,7 @@ categories:
 ---
 
 ## The OpenMM Force Field Format
-OpenMM uses the Extensible Markup Language (XML) format to store force field parameters. One of the primary advantages is this offers an easy-to-read and edit force field format. As with all of OpenMM, the construction of force fields files is documented well in the [OpenMM User Guide](http://docs.openmm.org/latest/userguide/), however having myself now tried to write force fields for simple molecules like thiocyanate anion and polyethylene glycol of arbitrary length, I have to come to realize there are some tips and tricks to aid in the construction and validation of the force field.
+OpenMM uses the Extensible Markup Language (XML) format to store force field parameters. One of the primary advantages is this offers an easy-to-read and edit force field format. As with all of OpenMM, the construction of force field files is documented well in the [OpenMM User Guide](http://docs.openmm.org/latest/userguide/), however having myself now tried to write force fields for simple molecules like thiocyanate anion and polyethylene glycol of arbitrary length, I have come to realize there are some tips and tricks to aid in the construction and validation of the force field.
 
 ## Include all Fourier terms within a single PeriodicTorsionForce
 A dihedral angle is an angle between two intersecting planes. Within chemistry, it is the angle between two sets of three atoms having two atoms in common. Thus this energy is supposed to approximate the effect of bond order (like the restricted rotation around a double bond) and capture steric and electronic effects. A common way to express the difference in energy upon rotation of a dihedral angle is via a Fourier series. We can write the dihedral energy, {{< math >}}$E(\omega)${{< /math >}} as
@@ -50,7 +50,7 @@ E(\omega) = \sum_{n} k_n \left(1+\cos\left(n \omega - \omega_0\right)\right).
 $${{< /math >}}
 Here $\omega$ is the dihedral angle formed by the four particles in question, $\omega_0$ is the phase offset, $n$ is the periodicity, and $k$ is the force constant. Note in the equation that the Fourier series is a _sum_ of terms, and this way of thinking may help a lot when writing the dihedral energy terms in the OpenMM force field files.
 
-In OpenMM, the tag that controls the addition of dihedral energy terms is _PeriodicTorsionForce_ as described in the [User Guide](http://docs.openmm.org/latest/userguide/application/05_creating_ffs.html#periodictorsionforce). However, one thing that was not clear to me was the rules allowed when writing the dihedral angle energy which had more than one term. In specific, my first attempt when creating a PEG force field was
+In OpenMM, the tag that controls the addition of dihedral energy terms is _PeriodicTorsionForce_ as described in the [User Guide](https://docs.openmm.org/latest/userguide/application/06_creating_ffs.html#periodictorsionforce). However, one thing that was not clear to me was the rules allowed when writing the dihedral angle energy which had more than one term. In specific, my first attempt when creating a PEG force field was
 ```xml
 <PeriodicTorsionForce>
   <Proper type1="peg-CE" type2="peg-CE" type3="peg-OE" type4="peg-CF"
@@ -92,7 +92,7 @@ In this force field, the Lennard-Jones interactions between the atoms of ammoniu
 While this is a super easy way to include nonbonded exceptions, there is one major drawback. OpenMM version 7.7.0 only allows "NBFixPair" to be used in the section having the tag "LennardJonesForce" and not in the section with the tag "NonbondedForce". So what does one do when you have a system that possesses electrostatic interactions, Lennard-Jones interactions, and Lennard-Jones exceptions? One option is to include the two sections "NonbondedForce" and "LennardJonesForce", in which epsilon have been set to null in "NonbondedForce" and within "LennardJonesForce" all epsilon and sigma are written for the individual atoms alongside with the nonbonded exceptions as shown above. Be aware this approach does cause OpenMM to hang if one additionally plans on including long-range correction and utilizing multiple GPUs. This bug has been [addressed and fixed with the next release of OpenMM](https://github.com/openmm/openmm/pull/3668).
 
 ## Converting AMBER or Gromacs Files with Manual Tweaking Can Go a Long Way
-If one does not have to start from scratch but already has a force field for some molecular species in either an AMBER or Gromacs format, it is possible to convert it to XML format. One can use the [ParmEd](https://github.com/ParmEd/ParmEd) python package, which provides easy solutions for converting between various force field formats. Let us say we have an Amber topology and a PDB file which have, for example, been prepared using Ambertools's _tleap_ one may convert the topology into OpenMM's force field format using the following code
+If one does not have to start from scratch but already has a force field for some molecular species in either an AMBER or Gromacs format, it is possible to convert it to XML format. One can use the [ParmEd](https://github.com/ParmEd/ParmEd) python package, which provides easy solutions for converting between various force field formats. Let us say we have an Amber topology and a PDB file which have, for example, been prepared using AmberTools' _tleap_, one may convert the topology into OpenMM's force field format using the following code
 ```python
 import parmed as pmd
 struc = pmd.load_file('Topology.top', xyz='Structure.pdb')

@@ -76,23 +76,41 @@ $$
 
 #### Acknowledgements
 
+<!-- The portraits used to be hotlinked from three other sites. One had already stopped loading
+     and the rest would have followed, so they are drawn here instead: the deck now works offline.
+     To use real photos, put them in this folder and swap a <span class="initials">XX</span> for
+     <img width="200" src="photo.jpg">. -->
 <style>
     .image-wrapper{
         display: inline-block;
         text-align: center;
+        margin: 0 0.5em;
+    }
+    .image-wrapper .initials{
+        display: grid;
+        place-items: center;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto 0.3em;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0f766e, #be185d);
+        color: #fff;
+        font-size: 3.6rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
     }
 </style>
 
 <div class="image-wrapper">
-        <img width="200" src="https://images.squarespace-cdn.com/content/v1/57a45f33c534a5832b558f0f/1511267602299-O2HBB5C9AF0TM8WDFNK1/mikael_lund_500x500.png?format=750w">
+        <span class="initials">ML</span>
         <figcaption><font size="5">Mikael Lund</font></figcaption>
 </div>
 <div class="image-wrapper">
-        <img width="200" src="https://janheyda.files.wordpress.com/2014/02/heyda-photo.jpg">
+        <span class="initials">JH</span>
         <figcaption><font size="5">Jan Heyda</font></figcaption>
 </div>
-<div class="image-wrapper"> 
-        <img width="200" src="https://pubs.rsc.org/image/article/2017/CP/c7cp02132a/c7cp02132a-p2_hi-res.gif">
+<div class="image-wrapper">
+        <span class="initials">NM</span>
         <figcaption><font size="5">Nobuyuki Matubayasi</font></figcaption>
 </div>
 

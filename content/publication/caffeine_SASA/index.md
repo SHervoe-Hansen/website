@@ -43,6 +43,8 @@ abstract: Salts affect the solvation thermodynamics of molecules of all sizes; t
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [Molecular dynamics, Metropolis Monte Carlo, Faunus, Experiment, Kirkwood-Buff Theory, Salts, Open access]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [solvation, methods]
 
 # Display this page in the Featured widget?
 featured: true

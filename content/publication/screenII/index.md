@@ -66,6 +66,8 @@ abstract: Therapeutic proteins can be challenging to develop due to their comple
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [Aggregation, Protein, Protein folding]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [assembly]
 
 # Display this page in the Featured widget?
 featured: false

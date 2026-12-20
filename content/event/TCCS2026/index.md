@@ -1,10 +1,14 @@
 ---
-title: Theoretical Chemistry of Condensation Systems 2026
+title: Theoretical Chemistry of Condensed Systems 2026
+# Short link for posters and slides: hervoe.dk/tccs26. Never change it once printed.
+short: tccs26
+# Keeps the original URL from before the name was corrected.
+slug: theoretical-chemistry-of-condensation-systems-2026
 
-event: Theoretical Chemistry of Condensation Systems 2026
-event_url: https://sites.google.com/site/masahirohigashi0726/kenkyukai
+event: Theoretical Chemistry of Condensed Systems 2026
+event_url: https://sites.google.com/site/masahirohigashi0726/%E7%A0%94%E7%A9%B6%E4%BC%9A%E5%87%9D%E7%B8%AE%E7%B3%BB%E3%81%AE%E7%90%86%E8%AB%96%E5%8C%96%E5%AD%A62026
 
-location: Naha Culture Arts Theater
+location: Naha Cultural Arts Theater
 address:
   street: 3 Chome-26-27 Kumoji
   city: Naha
@@ -36,11 +40,11 @@ tags: []
 featured: True
 
 image:
-  caption: 'Image credit: **Stefan-Hervø-Hansen**'
+  caption: 'Image credit: **Stefan Hervø-Hansen**'
   focal_point: Right
 
 url_code: ''
-url_pdf: 'https://github.com/SHervoe-Hansen/website/blob/main/content/event/TCCS2026/Poster_Okinawa2026_reduced.pdf' 
+url_pdf: 'Poster_Okinawa2026_reduced.pdf'
 url_slides: ''
 url_video: ''
 
@@ -56,9 +60,8 @@ slides: ""
 #   Simply enter your project's folder or file name without extension.
 #   E.g. `projects = ["internal-project"]` references `content/project/deep-learning/index.md`.
 #   Otherwise, set `projects = []`.
-projects = []:
 ---
 
 {{% callout note %}}
-Click on the **PDF** button above to view the poster.
+Click on the **Poster** button above to view the poster.
 {{% /callout %}}

@@ -1,5 +1,7 @@
 ---
 title: Presentation at Technical University of Denmark (DTU)
+# Short link for posters and slides: hervoe.dk/dtu24. Never change it once printed.
+short: dtu24
 
 event: Presentation at Technical University of Denmark (DTU)
 event_url:
@@ -12,6 +14,7 @@ address:
   postcode: '2800'
   country: Denmark
 
+presentation_kind: 'Seminar'
 summary: '*Combining Machine Learning and Physics-Based Simulations for Smart Design and Understanding of Molecular Materials*'
 abstract: >-
     The behavior of molecular materials, including small molecules and polymers, is intricately linked to their interactions and energetics.
@@ -39,12 +42,13 @@ tags: []
 featured: True
 
 image:
-  caption: 'Image credit: **Stefan-Hervø-Hansen**'
+  caption: 'Image credit: **Stefan Hervø-Hansen**'
   focal_point: Right
 
 url_code: ''
 url_pdf: ''
-url_slides: 'https://github.com/SHervoe-Hansen/website/blob/main/content/event/DTU2024/DTU2024.pptx'
+# The deck is 35 MB, too large to serve from this site: the link downloads it from GitHub.
+url_slides: 'https://github.com/SHervoe-Hansen/website/raw/main/content/event/DTU2024/DTU2024.pptx'
 url_video: ''
 
 # Markdown Slides (optional).
@@ -59,9 +63,8 @@ slides: ""
 #   Simply enter your project's folder or file name without extension.
 #   E.g. `projects = ["internal-project"]` references `content/project/deep-learning/index.md`.
 #   Otherwise, set `projects = []`.
-projects = []:
 ---
 
 {{% callout note %}}
-Click on the **slides** button above to view the slides.
+Click on the **Slides** button above to view the slides.
 {{% /callout %}}
