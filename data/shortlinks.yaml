@@ -1,0 +1,17 @@
+# Short links that do not belong to a single page, e.g. hervoe.dk/prime-code.
+# Pages get their own short link with `short:` in their front matter.
+# Short links appear on posters and slides for years: never reuse or change a code.
+# After adding one, run `python3 tools/make_qr.py` to make its QR code (shown on /kit/).
+
+- short: prime
+  url: /software/#prime
+  label: 'PRIME on the Software page'
+- short: prime-code
+  url: https://github.com/SHervoe-Hansen/PRIME
+  label: 'PRIME on GitHub'
+- short: protonica
+  url: /software/#protonica
+  label: 'Protonica on the Software page'
+- short: orcid
+  url: https://orcid.org/0000-0002-9629-9195
+  label: 'ORCID record'

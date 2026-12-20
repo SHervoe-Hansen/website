@@ -1,0 +1,39 @@
+{{- /*
+  Author list. "admin" is replaced by the site author and highlighted, and students from
+  data/people.yaml get a dagger.
+  Usage: partial "authors.html" (dict "page" . "full" true)
+  Without "full", lists with more than 8 authors are shortened but always keep the site author.
+*/ -}}
+{{- $students := partialCached "students.html" . "students" }}
+{{- $page := .page }}
+{{- $full := .full | default false }}
+{{- $authors := $page.Params.authors | default slice }}
+{{- $notes := $page.Params.author_notes | default slice }}
+{{- $me := site.Params.author.name }}
+{{- $n := len $authors }}
+{{- $meIdx := -1 }}
+{{- range $i, $a := $authors }}{{ if eq $a "admin" }}{{ $meIdx = $i }}{{ end }}{{ end }}
+{{- $short := and (not $full) (gt $n 8) }}
+{{- $parts := slice }}
+{{- $prev := -1 }}
+{{- range $i, $a := $authors }}
+  {{- $show := true }}
+  {{- if $short }}{{ $show = or (lt $i 5) (eq $i $meIdx) (eq $i (sub $n 1)) }}{{ end }}
+  {{- if $show }}
+    {{- if and (ge $prev 0) (gt (sub $i $prev) 1) }}{{ $parts = $parts | append "…" }}{{ end }}
+    {{- $note := "" }}
+    {{- if lt $i (len $notes) }}{{ $note = index $notes $i | default "" }}{{ end }}
+    {{- $mark := "" }}
+    {{- if $note }}{{ $mark = printf `<sup class="author-note" title="%s">*</sup>` (htmlEscape $note) }}{{ end }}
+    {{- if eq $a "admin" }}
+      {{- $parts = $parts | append (printf `<span class="me">%s</span>%s` (htmlEscape $me) $mark) }}
+    {{- else }}
+      {{- $name := strings.TrimSpace $a }}
+      {{- if in $students $name }}{{ $mark = printf `<sup class="student-mark" title="Supervised student">†</sup>%s` $mark }}{{ end }}
+      {{- $parts = $parts | append (printf `%s%s` (htmlEscape $name) $mark) }}
+    {{- end }}
+    {{- $prev = $i }}
+  {{- end }}
+{{- end }}
+{{- delimit $parts ", " | safeHTML }}
+{{- if $short }} <span class="author-count">({{ $n }} authors)</span>{{ end -}}

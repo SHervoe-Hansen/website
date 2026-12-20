@@ -1,0 +1,49 @@
+{{- $g := site.Params.group }}
+{{- $c := site.Params.contact }}
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-about">
+      <a class="brand" href="{{ "/" | relURL }}">
+        {{ partial "brandmark.html" (dict "id" "footer") }}
+        <span class="brand-text">
+          <span class="brand-name">{{ $g.name }}</span>
+          <span class="brand-sub">Led by {{ site.Params.author.name }}</span>
+        </span>
+      </a>
+      <p>Part of the <a href="{{ $g.host_lab_url }}" target="_blank" rel="noopener">{{ $g.host_lab }}</a>, {{ $g.department }}, {{ $g.university }}.</p>
+    </div>
+    <div>
+      <h2>Visit</h2>
+      <address>
+        {{ range $c.address }}{{ . }}<br>{{ end }}
+        {{- with $c.map_url }}<a href="{{ . }}" target="_blank" rel="noopener">Open in maps {{ partial "icon.html" "arrow-up-right" }}</a>{{ end }}
+      </address>
+      {{ with $c.email }}<p style="margin-top:.9rem"><a href="mailto:{{ . }}">{{ . }}</a></p>{{ end }}
+      {{ with $c.phone }}<p><a href="tel:{{ replace . " " "" }}">{{ . }}</a></p>{{ end }}
+    </div>
+    <div>
+      <h2>Explore</h2>
+      <ul>
+        {{- range site.Menus.main }}
+        <li><a href="{{ .URL }}">{{ .Name }}</a></li>
+        {{- end }}
+      </ul>
+    </div>
+    <div>
+      <h2>Elsewhere</h2>
+      <ul>
+        {{- range site.Params.social }}
+        <li><a href="{{ .url }}"{{ if not (hasPrefix .url "mailto:") }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a></li>
+        {{- end }}
+        <li><a href="{{ "cv/" | relURL }}">CV</a></li>
+        <li><a href="{{ "students/" | relURL }}">For students</a></li>
+        <li><a href="{{ "ja/" | relURL }}" lang="ja">日本語</a></li>
+        <li><a href="{{ "index.xml" | relURL }}">RSS feed</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {{ now.Year }} {{ site.Params.author.name }}{{ with site.Params.license }} · Content licensed <a href="{{ .url }}" target="_blank" rel="noopener license">{{ .name }}</a>{{ end }}</span>
+    <span>{{ $g.name }} · {{ $g.host_lab }} · {{ $g.university }}</span>
+  </div>
+</footer>

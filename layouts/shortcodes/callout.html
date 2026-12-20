@@ -1,0 +1,6 @@
+{{- /* Usage: {{% callout note %}} Markdown text {{% /callout %}} (types: note, warning) */ -}}
+<aside class="callout callout-{{ .Get 0 | default "note" }}">
+
+{{ .Inner }}
+
+</aside>

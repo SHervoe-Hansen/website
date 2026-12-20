@@ -1,0 +1,13 @@
+{{- /*
+  Names of current and former students (members and alumni in data/people.yaml) as they appear
+  in author lists. A student listed under another spelling in a paper gets `author_names`.
+  Usage: $students := partialCached "students.html" . "students"
+*/ -}}
+{{- $names := slice }}
+{{- range $kind := slice "members" "alumni" }}
+  {{- range index hugo.Data.people $kind }}
+    {{- with .name }}{{ $names = $names | append . }}{{ end }}
+    {{- range .author_names }}{{ $names = $names | append . }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- return $names }}

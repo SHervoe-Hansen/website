@@ -1,0 +1,7 @@
+{{- $themes := .Params.themes | default slice }}
+<li class="pub" data-themes="{{ delimit $themes " " }}">
+  <a class="pub-title" href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>
+  <div class="pub-authors">{{ partial "authors.html" (dict "page" .) }}</div>
+  <div class="pub-venue">{{ partial "venue.html" . }}</div>
+  {{ partial "pub-links.html" (dict "page" . "compact" true) }}
+</li>

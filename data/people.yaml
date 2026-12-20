@@ -1,0 +1,63 @@
+# People shown on the Group page and the home page.
+# Photos go in /assets/images/people/ and are referenced by file name, e.g.
+#   photo: 'images/people/jane-doe.jpg'
+# Without a photo, a monogram is shown instead. `name_ja` is optional.
+#
+# Members and alumni are marked with † in author lists, and their papers are listed under
+# their name on the Group page. Both work by matching `name` against the authors of each
+# publication. If a paper spells the name differently, add that spelling to `author_names`.
+# `thesis` (alumni) is the title of the thesis written in the subgroup.
+
+leader:
+  name: 'Stefan Hervø-Hansen'
+  role: 'Subgroup leader'
+  position: 'Specially Appointed Researcher'
+  photo: 'images/people/stefan-hervoe-hansen.png'
+  bio: >-
+    Stefan Hervø-Hansen leads the pH & Assembly Subgroup in the Matubayasi Laboratory at
+    The University of Osaka. After studying biochemistry and protein chemistry at the University
+    of Copenhagen, Stefan completed a PhD in theoretical chemistry with Mikael Lund at Lund
+    University in 2021. In 2022 Stefan came to Osaka as a JSPS Postdoctoral Fellow to work on
+    protein solubility and aggregation in solution, and since 2024 has been a Specially Appointed
+    Researcher. The subgroup develops constant-pH simulation methods and free-energy theory along
+    the pH dimension, with insulin fibrils as the first application. The work has so far produced
+    two programs: PRIME, which computes pH-dependent free energies from the protonation
+    numbers recorded in constant-pH simulations, and Protonica, a constant-pH molecular dynamics
+    engine for OpenMM.
+  interests:
+    - 'Constant-pH molecular dynamics'
+    - 'Free-energy methods'
+    - 'Protein self-assembly & amyloid fibrils'
+    - 'Solvation thermodynamics'
+
+# The laboratory that hosts the subgroup.
+host:
+  name: 'Nobuyuki Matubayasi'
+  title: 'Prof.'
+  role: 'Host laboratory'
+  url: 'http://www.cheng.es.osaka-u.ac.jp/matubayasi/english/index.html'
+  text: >-
+    The subgroup is part of the Matubayasi Laboratory in the Division of Chemical Engineering,
+    Graduate School of Engineering Science. The laboratory develops the energy-representation
+    theory of solvation and studies how solvents and co-solvents affect molecular aggregation.
+
+# Current members.
+# position examples: 'PhD student (D1)', "Master's student (M2)", "Bachelor's student (B4)"
+members:
+  - name: 'Kenzo Nagata'
+    name_ja: '永田 賢造'
+    position: "Bachelor's student (B4)"
+    project: 'Contributor to [Protonica](/software/), our constant-pH molecular dynamics engine.'
+    since: ''
+    photo: ''
+
+# Former members, newest first.
+alumni:
+  - name: 'Daoyang Lin'
+    name_ja: '林 道洋'
+    degree: "Bachelor's degree"
+    year: 'March 2023'
+    thesis: ''
+    note: ''
+    now: ''
+    photo: ''

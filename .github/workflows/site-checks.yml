@@ -1,0 +1,58 @@
+# Builds the site and checks it on every push. Once a week (and on demand from the Actions tab)
+# it also compares the publications with Crossref and checks the external links.
+# GitHub e-mails the repository owner when a run fails.
+name: Site checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'   # Mondays, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUGO_VERSION: '0.172.4'   # keep in step with netlify.toml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Hugo
+        run: |
+          curl -sSL -o "${RUNNER_TEMP}/hugo.deb" \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i "${RUNNER_TEMP}/hugo.deb"
+
+      - name: Build
+        run: hugo --gc --minify -d public
+
+      - name: Internal links, redirects, abstracts and structured data
+        run: python3 tools/check_site.py public
+
+      - name: External links
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # DOIs are checked against Crossref below; publishers, LinkedIn and Google Scholar
+          # turn automated visitors away, which would show up as broken links.
+          args: >-
+            --no-progress --max-concurrency 4 --timeout 30 --max-retries 2
+            --accept '200..=299,429'
+            --exclude '^https://doi\.org/' --exclude 'pubs\.acs\.org' --exclude 'pubs\.rsc\.org'
+            --exclude 'linkedin\.com' --exclude 'scholar\.google' --exclude 'fonts\.(googleapis|gstatic)\.com'
+            --exclude '^https://hervoe\.dk/'
+            'public/**/*.html'
+          fail: true
+
+  publications:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare the publications with Crossref
+        run: python3 tools/check_pubs.py

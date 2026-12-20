@@ -1,0 +1,29 @@
+{{- /* Combined news feed: publications, talks, posts and data/news.yaml. Usage: partial "latest.html" 6 */ -}}
+{{- $count := . | default 6 }}
+{{- $items := slice }}
+{{- range where site.RegularPages "Section" "publication" }}
+  {{- $items = $items | append (dict "ts" .Date.Unix "date" .Date "kind" "Paper" "title" .Title "url" .RelPermalink "meta" (partial "venue.html" .)) }}
+{{- end }}
+{{- range where site.RegularPages "Section" "event" }}
+  {{- $info := partial "event-info.html" . }}
+  {{- $items = $items | append (dict "ts" .Date.Unix "date" .Date "kind" $info.kind "title" (.Params.event | default .Title) "url" .RelPermalink "meta" $info.ptitle) }}
+{{- end }}
+{{- range where site.RegularPages "Section" "post" }}
+  {{- $items = $items | append (dict "ts" .Date.Unix "date" .Date "kind" "Writing" "title" .Title "url" .RelPermalink "meta" "") }}
+{{- end }}
+{{- range hugo.Data.news }}
+  {{- $d := time .date }}
+  {{- $items = $items | append (dict "ts" $d.Unix "date" $d "kind" (.kind | default "News") "title" .title "url" (.url | default "") "meta" (.meta | default "")) }}
+{{- end }}
+<ol class="latest">
+  {{- range first $count (sort $items "ts" "desc") }}
+  <li>
+    <time datetime="{{ .date.Format "2006-01-02" }}">{{ .date.Format "Jan 2006" }}</time>
+    <span class="kind">{{ .kind }}</span>
+    <div>
+      {{- if .url }}<a href="{{ .url | relURL }}">{{ .title | markdownify }}</a>{{ else }}<span class="latest-title">{{ .title | markdownify }}</span>{{ end }}
+      {{- with .meta }}<span class="meta">{{ . | markdownify }}</span>{{ end }}
+    </div>
+  </li>
+  {{- end }}
+</ol>

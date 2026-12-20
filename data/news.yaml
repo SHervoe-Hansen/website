@@ -1,0 +1,14 @@
+# Short news items for the "Latest" list on the home page.
+# Papers, talks and posts appear there automatically; add other milestones here.
+# Newest first is easiest to read, but the list is sorted by date anyway.
+#
+# - date: '2026-04-01'
+#   kind: 'Group'
+#   title: 'Welcome to our first students, A and B!'
+#   url: '/group/'
+#
+# - date: '2026-04-01'
+#   kind: 'Grant'
+#   title: 'JSPS KAKENHI Grant-in-Aid for Early-Career Scientists awarded'
+#   url: ''
+[]

@@ -1,15 +1,7 @@
 ---
-title: Posts
-cms_exclude: true
-
-# View.
-#   1 = List
-#   2 = Compact
-#   3 = Card
-view: 2
-
-# Optional header image (relative to `static/media/` folder).
-header:
-  caption: ''
-  image: ''
+title: 'Writing'
+eyebrow: 'Writing'
+heading: 'Writing'
+lede: 'Outreach articles, tutorials and short notes on our journal covers.'
+summary: 'Outreach articles and tutorials on protein chemistry and OpenMM, and notes on our journal covers.'
 ---

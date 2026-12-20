@@ -1,0 +1,175 @@
+{{ define "main" }}
+{{- /*
+  CV built from the site's data, in the order Japanese applications (業績一覧) ask for:
+  positions, education, grants and awards, papers, presentations, software, supervision.
+*/}}
+{{- $p := site.Params }}
+{{- $g := $p.group }}
+{{- $cv := hugo.Data.cv }}
+{{- $people := hugo.Data.people }}
+{{- $orcid := "" }}
+{{- range $p.social }}{{ if eq .label "ORCID" }}{{ $orcid = .url }}{{ end }}{{ end }}
+{{- $pubs := (where site.RegularPages "Section" "publication").ByDate.Reverse }}
+{{- $talks := (where site.RegularPages "Section" "event").ByDate.Reverse }}
+{{- $students := partialCached "students.html" . "students" }}
+<article class="cv">
+  <header class="cv-head">
+    <div class="container cv-head-grid">
+      <div>
+        <p class="eyebrow">Curriculum vitae</p>
+        <h1>{{ $p.author.name }}</h1>
+        <p class="cv-role">{{ $p.author.position }}, {{ $g.host_lab }}<br>{{ $g.department }}, {{ $g.university }}</p>
+        <ul class="cv-contact">
+          {{ with $p.contact.email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
+          <li><a href="{{ site.BaseURL }}">{{ replaceRE `^https?://|/$` "" site.BaseURL }}</a></li>
+          {{ with $orcid }}<li>ORCID <a href="{{ . }}">{{ replaceRE `^https?://orcid\.org/` "" . }}</a></li>{{ end }}
+          {{ with $p.researchmap }}<li><a href="{{ . }}">researchmap</a></li>{{ end }}
+        </ul>
+      </div>
+      <div class="cv-tools">
+        <button type="button" class="btn btn-ghost" data-print>{{ partial "icon.html" "file" }}Print or save as PDF</button>
+        <p class="cv-asof">As of {{ now.Format "2 January 2006" }}</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="container cv-body">
+    {{ with $cv.experience }}
+    <section class="cv-section">
+      <h2>Positions <span lang="ja">職歴</span></h2>
+      <ol class="cv-list">
+        {{ range . }}
+        {{- $start := time (printf "%s-01" .start) }}
+        <li>
+          <span class="cv-when">{{ $start.Format "Jan 2006" }} – {{ with .end }}{{ (time (printf "%s-01" .)).Format "Jan 2006" }}{{ else }}present{{ end }}</span>
+          <span class="cv-what"><strong>{{ .title }}</strong>, {{ .org }}{{ with .location }}, {{ . }}{{ end }}{{ with .note }}<span class="cv-note">{{ . | markdownify }}</span>{{ end }}</span>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{ with $cv.education }}
+    <section class="cv-section">
+      <h2>Education <span lang="ja">学歴</span></h2>
+      <ol class="cv-list">
+        {{ range . }}
+        <li><span class="cv-when">{{ .year }}</span><span class="cv-what"><strong>{{ .degree }}</strong>, {{ .institution }}</span></li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{ with $cv.awards }}
+    <section class="cv-section">
+      <h2>Grants, fellowships and awards <span lang="ja">研究助成・受賞</span></h2>
+      <ol class="cv-list">
+        {{ range . }}
+        <li>
+          <span class="cv-when">{{ with .year }}{{ . }}{{ else }}{{ if .current }}Current{{ end }}{{ end }}</span>
+          <span class="cv-what"><strong>{{ .title }}</strong>, {{ .org }}{{ with .note }}<span class="cv-note">{{ . | markdownify }}</span>{{ end }}</span>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{ with $pubs }}
+    <section class="cv-section" id="papers">
+      <h2>Peer-reviewed articles <span lang="ja">査読付き論文</span> <span class="cv-count">{{ len . }}</span></h2>
+      {{- $notes := slice }}
+      {{- range . }}{{ range .Params.author_notes }}{{ if and . (not (in $notes .)) }}{{ $notes = $notes | append . }}{{ end }}{{ end }}{{ end }}
+      <p class="cv-legend"><span class="me">{{ $p.author.name }}</span> · <span class="student-mark">†</span> supervised student{{ with $notes }} · <span class="author-note">*</span> {{ if eq (len .) 1 }}{{ lower (index . 0) }}{{ else }}see the article page{{ end }}{{ end }}</p>
+      <ol class="cv-pubs" reversed>
+        {{ range . }}
+        {{- $bib := partial "bib.html" . }}
+        {{- $journal := .Params.publication_short | default .Params.publication | default "" | strings.TrimPrefix "In " }}
+        {{- $year := $bib.year | default (.Date.Format "2006") }}
+        <li>
+          <span class="article-authors">{{ partial "authors.html" (dict "page" . "full" true) }}</span>.
+          <a class="cv-pub-title" href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>.
+          {{ $journal | markdownify }}{{ with $bib.volume }} <b>{{ . }}</b>{{ end }}{{ with $bib.pages }}, {{ replace . "--" "–" }}{{ end }} ({{ $year }}){{ if not $bib.volume }}, published online {{ .Date.Format "2 January 2006" }}{{ end }}.
+          {{ with .Params.doi }}<a class="cv-doi" href="https://doi.org/{{ . }}">doi:{{ . }}</a>{{ end }}
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{ with $talks }}
+    {{- $abroad := slice }}{{ $japan := slice }}
+    {{- /* By country; set `international: true` on an international meeting held in Japan. */}}
+    {{- range . }}{{ if and (eq (.Params.address.country | default "") "Japan") (not .Params.international) }}{{ $japan = $japan | append . }}{{ else }}{{ $abroad = $abroad | append . }}{{ end }}{{ end }}
+    <section class="cv-section" id="talks">
+      <h2>Presentations <span lang="ja">講演・学会発表</span> <span class="cv-count">{{ len . }}</span></h2>
+      {{ range $group := slice (dict "title" "International meetings and seminars" "ja" "国際会議・海外での講演" "items" $abroad) (dict "title" "Domestic meetings in Japan" "ja" "国内学会・研究会" "items" $japan) }}
+      {{ with $group.items }}
+      <h3>{{ $group.title }} <span lang="ja">{{ $group.ja }}</span></h3>
+      <ol class="cv-list">
+        {{ range . }}
+        {{- $info := partial "event-info.html" . }}
+        {{- $talk := . }}
+        <li>
+          <span class="cv-when">{{ .Date.Format "Jan 2006" }}</span>
+          <span class="cv-what">{{ with $info.ptitle }}<a href="{{ $talk.RelPermalink }}">{{ . | markdownify | plainify | htmlUnescape }}</a>. {{ end }}{{ .Params.event | default .Title }}{{ with .Params.address }}{{ with .city }}, {{ . }}{{ end }}{{ with .country }}, {{ . }}{{ end }}{{ end }}, {{ partial "daterange.html" . }}. <span class="cv-kind">{{ $info.kind }}</span></span>
+        </li>
+        {{ end }}
+      </ol>
+      {{ end }}
+      {{ end }}
+    </section>
+    {{ end }}
+
+    {{ with hugo.Data.software }}
+    <section class="cv-section">
+      <h2>Software <span lang="ja">ソフトウェア</span></h2>
+      <ol class="cv-list">
+        {{ range . }}
+        <li>
+          <span class="cv-when">{{ with .version }}v{{ . }}{{ end }}</span>
+          <span class="cv-what"><strong>{{ .name }}</strong>: {{ .tagline }}.{{ with .status }} <span class="cv-kind">{{ index (split . " · ") 0 }}</span>{{ end }}{{ with .cite }} <a href="https://doi.org/{{ .doi }}">doi:{{ .doi }}</a>{{ end }}{{ if and .public .repo_url }} <a href="{{ .repo_url }}">{{ replaceRE `^https?://` "" .repo_url }}</a>{{ end }}</span>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{- $supervised := slice }}
+    {{- range $people.members }}{{ $supervised = $supervised | append (dict "p" . "when" "Current" "status" .position) }}{{ end }}
+    {{- range $people.alumni }}{{ $supervised = $supervised | append (dict "p" . "when" (replaceRE `^.*(\d{4}).*$` "$1" (.year | default "")) "status" (printf "%s%s" .degree (cond (ne (.year | default "") "") (printf ", %s" .year) ""))) }}{{ end }}
+    {{ with $supervised }}
+    <section class="cv-section">
+      <h2>Supervised students <span lang="ja">指導学生</span></h2>
+      <ol class="cv-list">
+        {{ range . }}
+        {{- $s := .p }}
+        {{- $names := slice $s.name | append ($s.author_names | default slice) }}
+        {{- $nums := slice }}
+        {{- range $i, $pub := $pubs }}{{ range $pub.Params.authors }}{{ if in $names (strings.TrimSpace .) }}{{ $nums = $nums | append (sub (len $pubs) $i) }}{{ end }}{{ end }}{{ end }}
+        <li>
+          <span class="cv-when">{{ .when }}</span>
+          <span class="cv-what"><strong>{{ $s.name }}</strong>{{ with $s.name_ja }} <span lang="ja">{{ . }}</span>{{ end }}, {{ .status }}{{ with $s.thesis }}. Thesis: <i>{{ . }}</i>{{ end }}{{ with $nums }}. Co-author of article{{ if gt (len .) 1 }}s{{ end }} {{ range $j, $n := . }}{{ if $j }}, {{ end }}[{{ $n }}]{{ end }} above{{ end }}.</span>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{- $covers := where (where site.RegularPages "Section" "post") "Params.tags" "intersect" (slice "Front Cover" "Back Cover") }}
+    {{ with $covers }}
+    <section class="cv-section">
+      <h2>Journal covers <span lang="ja">表紙掲載</span></h2>
+      <ol class="cv-list">
+        {{ range .ByDate.Reverse }}
+        {{- $journal := index (split .Title " In ") 1 | default .Title }}
+        <li>
+          <span class="cv-when">{{ .Date.Format "2006" }}</span>
+          <span class="cv-what"><a href="{{ .RelPermalink }}">{{ if in .Params.tags "Front Cover" }}Front cover{{ else }}Back cover{{ end }}</a>, <i>{{ $journal }}</i></span>
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+  </div>
+</article>
+{{ end }}

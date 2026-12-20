@@ -1,0 +1,32 @@
+{{ define "main" }}
+{{ partial "page-header.html" (dict "eyebrow" "Conference kit" "title" .Title "lede" .Params.lede) }}
+{{- $base := strings.TrimSuffix "/" site.BaseURL }}
+{{- $host := replaceRE `^https?://` "" $base }}
+<div class="container">
+  <ul class="kit-list">
+    {{ range $l := sort (partial "shortlinks.html" .) "short" }}
+    {{- $qr := resources.Get (printf "qr/%s.svg" .short) }}
+    {{- $id := printf "short-%s" .short }}
+    {{- /* Show the address the QR code really contains (on a local preview the site's own host is localhost). */}}
+    {{- $shown := printf "%s/%s" $host .short }}
+    {{- with $qr }}{{ with findRESubmatch `<title>([^<]*)</title>` .Content 1 }}{{ $shown = replaceRE `^https?://` "" (index (index . 0) 1) }}{{ end }}{{ end }}
+    <li class="kit-item">
+      {{ with $qr }}
+      <img class="kit-qr" src="{{ .RelPermalink }}" width="132" height="132" alt="QR code for {{ $shown }}">
+      {{ else }}
+      <div class="kit-qr kit-qr-missing" data-qr-missing>No QR code yet: run <code>python3 tools/make_qr.py</code></div>
+      {{ end }}
+      <div class="kit-text">
+        <p class="kit-short"><span id="{{ $id }}">{{ $shown }}</span></p>
+        <p class="kit-target">→ <a href="{{ .target }}">{{ .label }}</a></p>
+        <div class="kit-actions">
+          <button type="button" class="pill copy-btn" data-copy="{{ $id }}">{{ partial "icon.html" "copy" }}<span data-label>Copy link</span></button>
+          {{ with $qr }}<a class="pill" href="{{ .RelPermalink }}" download="qr-{{ $l.short }}.svg">{{ partial "icon.html" "file" }}QR code (SVG)</a>{{ end }}
+        </div>
+      </div>
+    </li>
+    {{ end }}
+  </ul>
+  {{ with .Content }}<div class="prose after-note">{{ . }}</div>{{ end }}
+</div>
+{{ end }}

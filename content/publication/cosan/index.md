@@ -42,6 +42,8 @@ abstract: 'Isothermal titration calorimetry (ITC) is an apt tool for a total the
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [Molecular dynamics, NMR spectroscopy, Salts, Aggregation]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [assembly, solvation]
 
 # Display this page in the Featured widget?
 featured: false

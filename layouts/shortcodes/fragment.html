@@ -1,0 +1,6 @@
+{{- /* reveal.js fragment for slides. Usage: {{% fragment %}} text {{% /fragment %}} */ -}}
+<div class="fragment{{ with .Get "class" }} {{ . }}{{ end }}">
+
+{{ .Inner }}
+
+</div>

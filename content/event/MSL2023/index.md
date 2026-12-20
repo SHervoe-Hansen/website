@@ -1,5 +1,7 @@
 ---
 title: The 16th Mini-Symposium on Liquids 2023
+# Short link for posters and slides: hervoe.dk/msl23. Never change it once printed.
+short: msl23
 
 event: The 16th Mini-Symposium on Liquids 2023
 event_url: https://kenkoga.wixsite.com/msl2023
@@ -30,9 +32,10 @@ tags: []
 # Is this a featured talk? (true/false)
 featured: True
 
-image:
-  caption: 'Image credit: [**Unsplash**](https://unsplash.com/photos/bzdhc5b3Bxs)'
-  focal_point: Right
+# No image for this talk. Add featured.jpg to this folder and uncomment to show one.
+# image:
+#   caption: 'Image credit: **Stefan Hervø-Hansen**'
+#   focal_point: Center
 
 url_code: ''
 url_pdf: ''
@@ -51,7 +54,6 @@ slides: MSL2023
 #   Simply enter your project's folder or file name without extension.
 #   E.g. `projects = ["internal-project"]` references `content/project/deep-learning/index.md`.
 #   Otherwise, set `projects = []`.
-projects = []:
 ---
 
 {{% callout note %}}

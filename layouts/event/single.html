@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{- $info := partial "event-info.html" . }}
+<article class="article">
+  <header class="article-header container">
+    <p class="eyebrow"><a href="{{ "event/" | relURL }}">Talks</a> · {{ $info.kind }}</p>
+    <h1>{{ .Params.event | default .Title }}</h1>
+    {{ with $info.ptitle }}<p class="article-subtitle">{{ . | markdownify }}</p>{{ end }}
+    <div class="meta-row">
+      <span>{{ partial "icon.html" "calendar" }}{{ partial "daterange.html" . }}</span>
+      {{ with .Params.location }}<span>{{ partial "icon.html" "pin" }}{{ . }}{{ with $.Params.address }}{{ with .city }}, {{ . }}{{ end }}{{ with .country }}, {{ . }}{{ end }}{{ end }}</span>{{ end }}
+    </div>
+    <div class="actions">{{ partial "event-links.html" . }}</div>
+  </header>
+
+  {{ with partial "featured.html" . }}
+    {{- $img := partial "img.html" (dict "res" . "max" 1600 "jpg" true) }}
+  <figure class="container hero-image">
+    <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" decoding="async">
+    {{ with $.Params.image }}{{ with .caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}{{ end }}
+  </figure>
+  {{ end }}
+
+  <div class="container event-layout">
+    <div class="prose">
+      {{ with .Params.abstract }}
+      <h2 style="margin-top:0">Abstract</h2>
+      {{ $.RenderString (dict "display" "block") . }}
+      {{ end }}
+      {{ .Content }}
+      <a class="link-arrow back-link" href="{{ "event/" | relURL }}">{{ partial "icon.html" "arrow-left" }} All talks &amp; posters</a>
+    </div>
+  </div>
+</article>
+{{ end }}

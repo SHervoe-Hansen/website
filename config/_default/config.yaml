@@ -1,71 +1,107 @@
-# Configuration of Hugo
-# Guide: https://wowchemy.com/docs/getting-started/
-# Hugo Documentation: https://gohugo.io/getting-started/configuration/#all-configuration-settings
-# This file is formatted using YAML syntax - learn more at https://learnxinyminutes.com/docs/yaml/
+# Hugo configuration
+# Docs: https://gohugo.io/getting-started/configuration/
+# The site uses its own small theme in /layouts and /assets (no Hugo modules).
 
-title: 'Smart Design of Molecular Materials' # Website name
-baseURL: 'https://example.com/' # Website URL
-
-############################
-## LANGUAGE
-############################
-
+title: 'Stefan Hervø-Hansen · pH & Assembly Subgroup'
+baseURL: 'https://hervoe.dk/'
+locale: en-US
 defaultContentLanguage: en
-hasCJKLanguage: false
-defaultContentLanguageInSubdir: false
-removePathAccents: true
+# Count CJK characters correctly (Japanese outreach post)
+hasCJKLanguage: true
 
-############################
-## MODULES
-############################
-
-module:
-  imports:
-    - path: github.com/wowchemy/wowchemy-hugo-modules/wowchemy-cms/v5
-    - path: github.com/wowchemy/wowchemy-hugo-modules/wowchemy/v5
-
-############################
-## ADVANCED
-############################
-
-enableGitInfo: false
-summaryLength: 30
-paginate: 10
-enableEmoji: true
 enableRobotsTXT: true
-footnotereturnlinkcontents: <sup>^</sup>
-ignoreFiles: [\.ipynb$, .ipynb_checkpoints$, \.Rmd$, \.Rmarkdown$, _cache$]
+enableEmoji: true
+removePathAccents: true
+summaryLength: 30
+# Keep tag names exactly as written (e.g. 'pH').
+capitalizeListTitles: false
+timeout: 300s
+
+pagination:
+  pagerSize: 30
+
+# Keep the URLs of the previous site so existing links keep working.
 permalinks:
   event: '/talk/:slug/'
   tags: '/tag/:slug/'
-  categories: '/category/:slug/'
-  publication_types: '/publication-type/:slug/'
-disableAliases: true
-outputs:
-  home: [HTML, RSS, JSON, WebAppManifest, headers, redirects]
-  section: [HTML, RSS]
-imaging:
-  resampleFilter: lanczos
-  quality: 75
-  anchor: smart
-timeout: 600000
+
 taxonomies:
   tag: tags
-  category: categories
-  publication_type: publication_types
-  author: authors
+
+# Netlify's _redirects file (old URLs and short links) is generated from layouts/index.redirects.
+mediaTypes:
+  text/netlify:
+    delimiter: ''
+    suffixes: ['']
+outputFormats:
+  redirects:
+    mediaType: text/netlify
+    baseName: _redirects
+    isPlainText: true
+    notAlternative: true
+
+outputs:
+  home: [HTML, RSS, redirects]
+  section: [HTML, RSS]
+  taxonomy: [HTML]
+  term: [HTML]
+
+ignoreFiles:
+  - '\.ipynb$'
+  - '\.ipynb_checkpoints$'
+  - '\.Rmd$'
+  - '\.Rmarkdown$'
+  - '_cache$'
+  - '\.pse$'
+  - '\.blend$'
+  - '\.key$'
+  - '\.tga$'
+  - '\.pdb$'
+  # Working files (posters, decks) that are linked via GitHub instead.
+  - '\.pptx$'
+  - '\.zip$'
+  - 'poster_assets'
+
 markup:
-  _merge: deep
+  goldmark:
+    renderer:
+      # Content uses inline HTML (e.g. <sup>, <br>, slide markup).
+      unsafe: true
+    extensions:
+      # Leave LaTeX untouched so KaTeX can render it in the browser.
+      passthrough:
+        enable: true
+        delimiters:
+          block:
+            - ['\[', '\]']
+            - ['$$', '$$']
+          inline:
+            - ['\(', '\)']
+            - ['$', '$']
+  highlight:
+    style: github
+    noClasses: true
+  tableOfContents:
+    startLevel: 2
+    endLevel: 3
+
+imaging:
+  resampleFilter: lanczos
+  anchor: smart
+  # Quality is set per format from Hugo 0.163 on.
+  jpeg:
+    quality: 82
+  webp:
+    quality: 82
+
+privacy:
+  youtube:
+    privacyEnhanced: true
+
 related:
-  threshold: 80
+  threshold: 60
   includeNewer: true
   toLower: true
   indices:
     - name: tags
       weight: 100
-    - name: categories
-      weight: 70
-security:
-  _merge: deep
-sitemap:
-  _merge: deep

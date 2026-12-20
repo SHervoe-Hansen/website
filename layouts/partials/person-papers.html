@@ -1,0 +1,20 @@
+{{- /*
+  Papers co-authored by a member or alumnus, found by matching their name (and any
+  author_names) against the authors of each publication.
+  Usage: partial "person-papers.html" .   (an entry of data/people.yaml)
+*/ -}}
+{{- $names := slice .name | append (.author_names | default slice) }}
+{{- $papers := slice }}
+{{- range where site.RegularPages "Section" "publication" }}
+  {{- $p := . }}
+  {{- $hit := false }}
+  {{- range $p.Params.authors }}{{ if in $names (strings.TrimSpace .) }}{{ $hit = true }}{{ end }}{{ end }}
+  {{- if $hit }}{{ $papers = $papers | append $p }}{{ end }}
+{{- end }}
+{{- with $papers }}
+<ul class="person-papers" aria-label="Papers">
+  {{- range sort . "Date" "desc" }}
+  <li><a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a> <span class="pub-venue">{{ partial "venue.html" . }}</span></li>
+  {{- end }}
+</ul>
+{{- end }}

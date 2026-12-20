@@ -1,0 +1,13 @@
+{{- /* Load KaTeX only on pages that contain LaTeX (or set `math: true`). */ -}}
+{{- $needs := .Params.math | default false }}
+{{- if and (not $needs) .IsPage }}
+  {{- $raw := .RawContent }}
+  {{- if or (strings.Contains $raw "$") (strings.Contains $raw "\\(") (strings.Contains $raw "\\[") }}{{ $needs = true }}{{ end }}
+  {{- with .Params.abstract }}{{ if strings.Contains . "$" }}{{ $needs = true }}{{ end }}{{ end }}
+{{- end }}
+{{- if $needs }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.getElementById('main'), {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
+{{- end }}

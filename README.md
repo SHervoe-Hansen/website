@@ -1,50 +1,126 @@
-# [Hugo Academic Theme](https://github.com/wowchemy/starter-hugo-academic)
+# Stefan Hervø-Hansen · pH & Assembly Subgroup
 
-[![Screenshot](./preview.png)](https://wowchemy.com/hugo-themes/)
+Website of the pH & Assembly Subgroup (Matubayasi Laboratory, The University of Osaka),
+built with [Hugo](https://gohugo.io) and a small custom theme that lives in this repository.
+No Hugo modules or external themes are needed.
 
-The Hugo **Academic Resumé Template** empowers you to easily create your job-winning online resumé, showcase your academic publications, and create online courses or knowledge bases to grow your audience.
+## Run it locally
 
-[![Get Started](https://img.shields.io/badge/-Get%20started-ff4655?style=for-the-badge)](https://wowchemy.com/hugo-themes/)
-[![Discord](https://img.shields.io/discord/722225264733716590?style=for-the-badge)](https://discord.com/channels/722225264733716590/742892432458252370/742895548159492138)  
-[![Twitter Follow](https://img.shields.io/twitter/follow/wowchemy?label=Follow%20on%20Twitter)](https://twitter.com/wowchemy)
+```bash
+hugo server
+```
 
-️**Trusted by 250,000+ researchers, educators, and students.** Highly customizable via the integrated **no-code, widget-based Wowchemy page builder**, making every site truly personalized ⭐⭐⭐⭐⭐
+Then open <http://localhost:1313>. Netlify builds the site from `main` with Hugo 0.172.4
+(see `netlify.toml`).
 
-Easily write technical content with plain text Markdown, LaTeX math, diagrams, RMarkdown, or Jupyter, and import publications from BibTeX.
+## Where things live
 
-[Check out the latest demo](https://academic-demo.netlify.app/) of what you'll get in less than 10 minutes, or [get inspired by our academics and research groups](https://wowchemy.com/creators/).
+| What | Where |
+| --- | --- |
+| Name, group, contact details, social links, research themes | `config/_default/params.yaml` |
+| Navigation menu | `config/_default/menus.yaml` |
+| Home page text (hero, "why pH", theme cards, join banner) | `content/_index.md` |
+| Research page | `content/research/_index.md` |
+| People (leader, students, alumni, host lab) | `data/people.yaml` (photos in `assets/images/people/`) |
+| CV highlights (experience, education, awards) | `data/cv.yaml` |
+| Software, incl. the code window and whether the repository link is shown (`public`) | `data/software.yaml` |
+| News items that are not papers or talks | `data/news.yaml` |
+| Contact page ("Get in touch") | `content/contact/_index.md` |
+| For students, and the Japanese page | `content/students/index.md`, `content/ja/index.md` |
+| Working with experimentalists | `content/research/experiments/index.md` |
+| CV (built from the data files and the publication and talk pages) | `content/cv/`, `layouts/_default/cv.html` |
+| Short links and QR codes (unlisted page `/kit/`) | `data/shortlinks.yaml`, `short:` in front matter, `assets/qr/` |
+| Fibril titration explorer | `content/research/fibril-explorer/`, `layouts/_default/explorer.html`, `assets/js/explorer.js` |
+| Old URLs that redirect, and short links (Netlify `_redirects`) | `layouts/index.redirects` |
+| Publications | `content/publication/<name>/index.md` |
+| Talks and posters | `content/event/<name>/index.md` |
+| Writing (blog posts) | `content/post/<name>/index.md` |
+| Styles and scripts | `assets/css/main.css`, `assets/js/main.js` |
+| Page templates | `layouts/` |
 
-The integrated [**Wowchemy**](https://wowchemy.com) website builder and CMS makes it easy to create a beautiful website for free. Edit your site in the CMS (or your favorite editor), generate it with [Hugo](https://github.com/gohugoio/hugo), and deploy with GitHub or Netlify. Customize anything on your site with widgets, light/dark themes, and language packs.
+## Common tasks
 
-- 👉 [**Get Started**](https://wowchemy.com/hugo-themes/)
-- 📚 [View the **documentation**](https://wowchemy.com/docs/)
-- 💬 [Chat with the **Wowchemy research community**](https://discord.gg/z8wNYzb) or [**Hugo community**](https://discourse.gohugo.io)
-- 🐦 Twitter: [@wowchemy](https://twitter.com/wowchemy) [@GeorgeCushen](https://twitter.com/GeorgeCushen) [#MadeWithWowchemy](https://twitter.com/search?q=%23MadeWithWowchemy&src=typed_query)
-- ⬇️ **Automatically import your publications from BibTeX** with the [Hugo Academic CLI](https://github.com/wowchemy/hugo-academic-cli)
-- 💡 [Suggest an improvement](https://github.com/wowchemy/wowchemy-hugo-themes/issues)
-- ⬆️ **Updating?** View the [Update Guide](https://wowchemy.com/docs/hugo-tutorials/update/) and [Release Notes](https://github.com/wowchemy/wowchemy-hugo-themes/releases)
+**Add a publication.** Give the script the DOI; it fills in the page and `cite.bib` from Crossref
+and doi.org:
 
-## We ask you, humbly, to support this open source movement
+```bash
+python3 tools/new_pub.py 10.1021/acs.jctc.6c01781 --folder configurational_entropy --themes methods,solvation
+```
 
-Today we ask you to defend the open source independence of the Wowchemy website builder and themes 🐧
+Then read the page, choose tags, and add the graphical abstract as `featured.png`. Research
+themes (`themes: [ph, assembly, methods, solvation]`) drive the publication filters and the
+related-paper lists on the Research page. Your own name is `admin` in `authors`, so it is
+highlighted; students listed in `data/people.yaml` get a † automatically. Without the script,
+`hugo new content publication/<name>` starts from a template.
 
-We're an open source movement that depends on your support to stay online and thriving, but 99.9% of our creators don't give; they simply look the other way.
+**Add a talk or poster.** Run `hugo new content event/<name>` (or copy a folder in
+`content/event/`). Give it a short link with `short: <code>` and run `python3 tools/make_qr.py`
+for a QR code to put on the poster; both are listed on `/kit/`. Talks that have ended move from
+"Upcoming" to "Past" by themselves, even before the site is rebuilt. The summary
+`'Presenting the poster: <title>'` is shown as a poster with that title; set `presentation_kind:` and
+`presentation_title:` to override. `url_pdf`, `url_slides`, `url_video` and `event_url` become
+buttons; `url_pdf` may also be the file name of a PDF stored in the event's own folder.
 
-### [❤️ Click here to become a GitHub Sponsor, unlocking awesome perks such as _exclusive academic templates and widgets_](https://github.com/sponsors/gcushen)
+**Add a student.** Add an entry under `members` in `data/people.yaml`. A photo is optional;
+without one a monogram is shown. When a student leaves, move them to `alumni` and add the
+thesis title. Their papers are found by name and listed on the Group page and the CV.
 
-<p align="center"><a href="https://wowchemy.com/templates/" target="_blank" rel="noopener"><img src="https://wowchemy.com/uploads/readmes/academic_logo_200px.png" alt="Hugo Academic Theme for Wowchemy Website Builder"></a></p>
+**Update the CV.** `/cv/` is built from `data/cv.yaml`, `data/people.yaml`, `data/software.yaml`
+and the publication and talk pages, so it updates itself. Open it in a browser and use "Print or
+save as PDF". Add your researchmap address to `researchmap:` in `config/_default/params.yaml`.
 
-## Demo image credits
+**Add news.** Papers, talks and posts appear in the home page's "Latest" list automatically.
+Add anything else (new members, grants, awards) to `data/news.yaml`.
 
-- [Open book](https://unsplash.com/photos/J4kK8b9Fgj8)
-- [Course](https://unsplash.com/photos/JKUTrJ4vK00)
+## Checks
 
-## Latest news
+`.github/workflows/site-checks.yml` builds the site on every push and runs the checks below.
+Once a week it also compares the publications with Crossref and looks for broken external
+links. GitHub e-mails you when a run fails. To run the checks yourself:
 
-<!--START_SECTION:news-->
-* [Easily make an academic CV website to get more cites and grow your audience 🚀](https:&#x2F;&#x2F;wowchemy.com&#x2F;blog&#x2F;easily-make-academic-website&#x2F;)
-* [What&#39;s new in v5.2?](https:&#x2F;&#x2F;wowchemy.com&#x2F;blog&#x2F;whats-new-in-v5.2&#x2F;)
-* [What&#39;s new in v5.1?](https:&#x2F;&#x2F;wowchemy.com&#x2F;blog&#x2F;whats-new-in-v5.1&#x2F;)
-* [Version 5.0 (February 2021)](https:&#x2F;&#x2F;wowchemy.com&#x2F;blog&#x2F;version-5.0-february-2021&#x2F;)
-* [Version 5.0 Beta 3 (February 2021)](https:&#x2F;&#x2F;wowchemy.com&#x2F;blog&#x2F;version-5.0-beta-3-february-2021&#x2F;)
-<!--END_SECTION:news-->
+```bash
+hugo --gc --minify -d public && python3 tools/check_site.py public   # links, redirects, abstracts
+python3 tools/check_pubs.py                                          # publications against Crossref
+```
+
+`check_pubs.py` reports, for example, a wrong journal or author, or a paper that has been given
+its volume and pages since it went online. Set `CROSSREF_MAILTO` to your address to use
+Crossref's faster pool. The scripts need only Python 3.
+
+## The fibril explorer
+
+`/research/fibril-explorer/` shows the glutamate titration of the insulin fibrils, from the
+published simulations in [Insulin_CpHMD](https://github.com/SHervoe-Hansen/Insulin_CpHMD). The
+page reads one small file, `assets/data/insulin-glu.json` (about 20 KB), which is written by:
+
+```bash
+python3 tools/make_explorer_data.py /path/to/Insulin_CpHMD
+```
+
+That script reads only the small analysis files, so a sparse checkout is enough (the command is
+in the script's own help). Re-run it after adding simulations; the drawing code is in
+`assets/js/explorer.js` and needs no library.
+
+## Figures and icon
+
+The hero titration plot, the pH-REMD diagram and the ΔG(pH) figure are inline SVGs in
+`layouts/partials/figures/`. They are schematic (Henderson–Hasselbalch sums, not data) and are
+generated by `tools/make_figures.py`:
+
+```bash
+python3 tools/make_figures.py layouts/partials/figures
+```
+
+The PNG app icon (`assets/images/icon.png`) is drawn by `tools/make_icon.py`; the SVG favicon is
+`static/favicon.svg`.
+
+The PRIME animation on the Software page (`assets/media/prime/`) is copied from the
+`Animations` folder of the PRIME repository. QR codes are made by `tools/make_qr.py` with a
+small encoder in `tools/qrcode_min.py` (after Project Nayuki's library, MIT licence). From Hugo
+0.141 on, Hugo's own `images.QR` could replace it.
+
+## Licence
+
+The code (theme, scripts, templates) is MIT; the content (text, figures, data) is
+CC BY-NC-ND 4.0, with exceptions for publisher figures and co-authored material.
+See [LICENSE.md](LICENSE.md).

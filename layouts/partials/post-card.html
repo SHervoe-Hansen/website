@@ -1,0 +1,13 @@
+<a class="post-card" href="{{ .RelPermalink }}">
+  {{- with partial "featured.html" . }}
+    {{- $t := .Fill "720x450 Center jpg q80" }}
+  <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async">
+  {{- else }}
+  <span class="fallback" aria-hidden="true">{{ substr .Title 0 1 }}</span>
+  {{- end }}
+  <div class="body">
+    <span class="eyebrow"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>{{ with .Params.tags }} · {{ index . 0 }}{{ end }}</span>
+    <h2>{{ .Title }}</h2>
+    <p>{{ .RawSummary | default .Summary | markdownify | plainify | htmlUnescape | truncate 150 }}</p>
+  </div>
+</a>

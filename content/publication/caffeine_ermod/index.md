@@ -29,7 +29,7 @@ publication_types: ['2']
 
 # Publication name and optional abbreviated publication name.
 publication: In *Physical Chemistry Chemical Physics*
-publication_short: In *Phys. Chem. Chem. Phys*
+publication_short: In *Phys. Chem. Chem. Phys.*
 
 abstract: The contributions from anions and cations from salt are inseparable in their perturbation of molecular systems by experimental and computational methods, rendering it difficult to dissect the effects exerted by the anions and cations individually. Here we investigate the solvation of a small molecule, caffeine, and its perturbation by monovalent salts from various parts of the Hofmeister series. Using molecular dynamics and the energy-representation theory of solvation, we estimate the solvation free energy of caffeine and decompose it into the contributions from anions, cations, and water. We also decompose the contributions arising from the solute–solvent and solute-ions interactions and that from excluded volume, enabling us to pin-point the mechanism of salt. Anions and cations revealed high contrast in their perturbation of caffeine solvation, with the cations *salting-in* caffeine via binding to the polar ketone groups, while the anions were found to be *salting-out* via perturbations of water. In agreement with previous findings, the perturbation by salt is mostly anion dependent, with the magnitude of the excluded-volume effect found to be the governing mechanism. The free-energy decomposition as conducted in the present work can be useful to understand ion-specific effects and the associated Hofmeister series.
 
@@ -37,6 +37,8 @@ abstract: The contributions from anions and cations from salt are inseparable in
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [OpenMM, Molecular dynamics, ERmod, Solvation free energy, Salts, Open access]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [solvation]
 
 # Display this page in the Featured widget?
 featured: true
@@ -61,7 +63,7 @@ url_video: ''
 # Featured image
 # To use, add an image named `featured.jpg/png` to your page's folder.
 image:
-  caption: 'Image credit: [**Phys. Chem. Chem. Phys**](https://doi.org/10.1039/D1CP04129K)'
+  caption: 'Image credit: [**Phys. Chem. Chem. Phys.**](https://doi.org/10.1039/D1CP04129K)'
   focal_point: ''
   preview_only: false
 

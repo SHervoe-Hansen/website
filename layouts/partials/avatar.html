@@ -1,0 +1,13 @@
+{{- /* Round portrait or monogram. Usage: partial "avatar.html" (dict "photo" "images/people/x.jpg" "name" "Jane Doe" "size" 48) */ -}}
+{{- $size := .size | default 48 }}
+{{- $img := false }}
+{{- with .photo }}{{ with resources.Get . }}{{ $img = . }}{{ end }}{{ end }}
+{{- if $img }}
+  {{- $px := mul $size 2 }}
+  {{- $t := $img.Fill (printf "%dx%d Center" $px $px) }}
+<img class="avatar" src="{{ $t.RelPermalink }}" width="{{ $size }}" height="{{ $size }}" alt="{{ .name }}" loading="lazy" decoding="async">
+{{- else }}
+  {{- $initials := "" }}
+  {{- range first 2 (split (.name | default "?") " ") }}{{ $initials = printf "%s%s" $initials (substr . 0 1) }}{{ end }}
+<span class="avatar monogram" aria-hidden="true">{{ $initials }}</span>
+{{- end }}

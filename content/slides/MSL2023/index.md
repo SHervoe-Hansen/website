@@ -4,7 +4,7 @@ summary: Talk given at MSL2023
 authors: [admin]
 tags: [Presentation]
 categories: []
-date: '2020-06-11T09:00:00Z'
+date: '2023-06-11T09:00:00Z'
 slides:
   # Choose a theme from https://github.com/hakimel/reveal.js#theming
   theme: black
@@ -19,7 +19,7 @@ slides:
 
 ---
 
-#### Drug and materials discovery is a complex, expensive, and time-consuming
+#### Drug and materials discovery is a complex, expensive, and time-consuming process
 
 {{< figure src="drug_expense.jpg" >}} 
 <font size="3"> [Scannell et al. Nat Rev Drug Discov. 2012](https://doi.org/10.1038/nrd3681) </font>
@@ -60,23 +60,41 @@ $$
 
 #### Acknowledgements
 
+<!-- The portraits used to be hotlinked from three other sites. One had already stopped loading
+     and the rest would have followed, so they are drawn here instead: the deck now works offline.
+     To use real photos, put the image files in this folder and replace each initials span with
+     an img tag pointing at them, 200 px wide, as the other slides do. -->
 <style>
     .image-wrapper{
         display: inline-block;
         text-align: center;
+        margin: 0 0.5em;
+    }
+    .image-wrapper .initials{
+        display: grid;
+        place-items: center;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto 0.3em;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0f766e, #be185d);
+        color: #fff;
+        font-size: 3.6rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
     }
 </style>
 
 <div class="image-wrapper">
-        <img width="200" src="https://images.squarespace-cdn.com/content/v1/57a45f33c534a5832b558f0f/1511267602299-O2HBB5C9AF0TM8WDFNK1/mikael_lund_500x500.png?format=750w">
+        <span class="initials">ML</span>
         <figcaption><font size="5">Mikael Lund</font></figcaption>
 </div>
 <div class="image-wrapper">
-        <img width="200" src="https://janheyda.files.wordpress.com/2014/02/heyda-photo.jpg">
+        <span class="initials">JH</span>
         <figcaption><font size="5">Jan Heyda</font></figcaption>
 </div>
-<div class="image-wrapper"> 
-        <img width="200" src="https://pubs.rsc.org/image/article/2017/CP/c7cp02132a/c7cp02132a-p2_hi-res.gif">
+<div class="image-wrapper">
+        <span class="initials">NM</span>
         <figcaption><font size="5">Nobuyuki Matubayasi</font></figcaption>
 </div>
 
@@ -160,6 +178,6 @@ $$
 
 #### Conclusions
 1. Free-energy calculations reveal ions can be highly different in their perturbation mechanism.
-2. Effects not found at full coupling between the solute and solvent (like cavitation) correlates with the Setschenow coefficient.
+2. Effects not found at full coupling between the solute and solvent (like cavitation) correlate with the Setschenow coefficient.
 
 

@@ -1,15 +1,7 @@
-#---
-#title: Recent & Upcoming Talks
-#cms_exclude: true
-
-# View.
-#   1 = List
-#   2 = Compact
-#   3 = Card
-#view: 2
-
-# Optional header image (relative to `static/media/` folder).
-#header:
-#  caption: ''
-#  image: ''
-#---
+---
+title: 'Talks & posters'
+eyebrow: 'Talks'
+heading: 'Talks & posters'
+lede: 'Talks and posters at conferences and seminars.'
+summary: 'Talks and posters on solvation thermodynamics and free-energy methods, and more recently on constant-pH simulations of insulin fibrils.'
+---

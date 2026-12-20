@@ -37,6 +37,8 @@ abstract: The roles of cations and anions are different in the perturbation on s
 #summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis posuere tellus ac convallis placerat. Proin tincidunt magna sed ex sollicitudin condimentum.
 
 tags: [OpenMM, Molecular dynamics, ERmod, Solvation free energy, Salts, Open access]
+# Research themes (see `themes` in config/_default/params.yaml)
+themes: [solvation, methods]
 
 # Display this page in the Featured widget?
 featured: true

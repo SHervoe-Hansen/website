@@ -1,0 +1,14 @@
+{{- /*
+  All short links: pages with `short:` in their front matter, then data/shortlinks.yaml.
+  Each is a dict with short, target (a site path or a full URL) and label.
+  Usage: $links := partial "shortlinks.html" .
+*/ -}}
+{{- $links := slice }}
+{{- range where site.Pages "Params.short" "!=" nil }}
+  {{- $p := . }}
+  {{- with .Params.short }}{{ $links = $links | append (dict "short" . "target" $p.RelPermalink "label" ($p.Params.event | default $p.Title)) }}{{ end }}
+{{- end }}
+{{- range hugo.Data.shortlinks }}
+  {{- $links = $links | append (dict "short" .short "target" .url "label" (.label | default .url)) }}
+{{- end }}
+{{- return $links }}

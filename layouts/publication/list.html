@@ -1,0 +1,54 @@
+{{ define "main" }}
+{{- $scholar := false }}
+{{- range site.Params.social }}{{ if eq .label "Google Scholar" }}{{ $scholar = dict "url" .url "label" "Full record on Google Scholar" }}{{ end }}{{ end }}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede "link" $scholar) }}
+{{- $pubs := .Pages.ByDate.Reverse }}
+{{- $students := partialCached "students.html" . "students" }}
+{{- $hasStudent := false }}
+{{- range $pubs }}{{ range .Params.authors }}{{ if in $students (strings.TrimSpace .) }}{{ $hasStudent = true }}{{ end }}{{ end }}{{ end }}
+<div class="container">
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="Filter publications by research theme">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">All<span class="count">{{ len $pubs }}</span></button>
+      {{ range site.Params.themes }}
+        {{- $n := len (where $pubs "Params.themes" "intersect" (slice .id)) }}
+        {{ if $n }}<button type="button" class="chip" data-filter="{{ .id }}" aria-pressed="false">{{ .label }}<span class="count">{{ $n }}</span></button>{{ end }}
+      {{ end }}
+    </div>
+    {{ if $hasStudent }}<p class="author-legend pub-legend"><span class="student-mark">†</span> Supervised student</p>{{ end }}
+  </div>
+
+  {{ range $pubs.GroupByDate "2006" }}
+  <section class="pub-year" aria-labelledby="year-{{ .Key }}">
+    <h2 class="pub-year-label" id="year-{{ .Key }}">{{ .Key }}</h2>
+    <ol class="pub-list">
+      {{ range .Pages }}{{ partial "pub-item.html" . }}{{ end }}
+    </ol>
+  </section>
+  {{ end }}
+
+  {{- $covers := where (where site.RegularPages "Section" "post") "Params.tags" "intersect" (slice "Front Cover" "Back Cover") }}
+  {{ with $covers }}
+  <section class="covers-section">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Cover art</p>
+        <h2 class="section-title">Journal covers</h2>
+      </div>
+    </div>
+    <div class="covers">
+      {{ range .ByDate.Reverse }}
+        {{- $post := . }}
+        {{ with partial "featured.html" $post }}
+          {{- $t := .Fill "600x800 Center jpg q82" }}
+      <a class="cover" href="{{ $post.RelPermalink }}">
+        <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $post.Title }}" loading="lazy" decoding="async">
+        {{ $post.Title }}
+      </a>
+        {{ end }}
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+</div>
+{{ end }}

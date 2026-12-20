@@ -1,0 +1,16 @@
+{{- /* "16–17 May 2026", "30 May – 2 Jun 2026" or "12 Dec 2024". Returns a string. */ -}}
+{{- $s := .Date }}
+{{- $out := $s.Format "2 Jan 2006" }}
+{{- with .Params.date_end }}
+  {{- $e := time . }}
+  {{- if ne ($e.Format "2006-01-02") ($s.Format "2006-01-02") }}
+    {{- if and (eq $e.Year $s.Year) (eq ($e.Format "01") ($s.Format "01")) }}
+      {{- $out = printf "%s–%s" ($s.Format "2") ($e.Format "2 Jan 2006") }}
+    {{- else if eq $e.Year $s.Year }}
+      {{- $out = printf "%s – %s" ($s.Format "2 Jan") ($e.Format "2 Jan 2006") }}
+    {{- else }}
+      {{- $out = printf "%s – %s" ($s.Format "2 Jan 2006") ($e.Format "2 Jan 2006") }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $out }}

@@ -1,0 +1,9 @@
+{{- /* Usage: partial "page-header.html" (dict "eyebrow" "..." "title" "..." "lede" "...") */ -}}
+<header class="page-header">
+  <div class="container">
+    {{ with .eyebrow }}<p class="eyebrow">{{ . }}</p>{{ end }}
+    <h1>{{ .title | markdownify }}</h1>
+    {{ with .lede }}<p class="lede">{{ . | markdownify }}</p>{{ end }}
+    {{ with .link }}<p class="page-header-link"><a class="link-arrow" href="{{ .url }}"{{ if hasPrefix .url "http" }} target="_blank" rel="noopener"{{ end }}>{{ .label }} {{ partial "icon.html" "arrow-up-right" }}</a></p>{{ end }}
+  </div>
+</header>

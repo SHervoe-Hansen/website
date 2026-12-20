@@ -1,0 +1,31 @@
+{{- /* Buttons for a publication. Usage: partial "pub-links.html" (dict "page" . "compact" true) */ -}}
+{{- $p := .page }}
+{{- $compact := .compact | default false }}
+<div class="pub-links">
+  {{- with $p.Params.doi }}
+  <a class="pill" href="https://doi.org/{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "link" }}DOI</a>
+  {{- end }}
+  {{- $pdf := $p.Params.url_pdf | default "" }}
+  {{- if not $pdf }}{{ with $p.Resources.GetMatch "*.pdf" }}{{ $pdf = .RelPermalink }}{{ end }}{{ end }}
+  {{- with $pdf }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "file" }}PDF</a>
+  {{- end }}
+  {{- with $p.Resources.GetMatch "cite.bib" }}
+  <a class="pill" href="{{ if $compact }}{{ $p.RelPermalink }}#cite{{ else }}{{ .RelPermalink }}{{ end }}"{{ if not $compact }} download{{ end }}>{{ partial "icon.html" "quote" }}Cite</a>
+  {{- end }}
+  {{- with $p.Params.url_code }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "code" }}Code</a>
+  {{- end }}
+  {{- with $p.Params.url_dataset }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "data" }}Data</a>
+  {{- end }}
+  {{- with $p.Params.url_slides }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "slides" }}Slides</a>
+  {{- end }}
+  {{- with $p.Params.url_poster }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "file" }}Poster</a>
+  {{- end }}
+  {{- with $p.Params.url_video }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "video" }}Video</a>
+  {{- end }}
+</div>

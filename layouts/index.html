@@ -1,0 +1,137 @@
+{{ define "main" }}
+{{- $p := .Params }}
+{{- $people := hugo.Data.people }}
+{{- $g := site.Params.group }}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">{{ $p.hero.eyebrow }}</p>
+      <h1>{{ $p.hero.title | markdownify }}</h1>
+      <p class="lede">{{ $p.hero.lede | markdownify }}</p>
+      <div class="hero-actions">
+        {{ with $p.hero.primary }}<a class="btn btn-primary" href="{{ .url | relURL }}">{{ .label }} {{ partial "icon.html" "arrow-right" }}</a>{{ end }}
+        {{ with $p.hero.secondary }}<a class="btn btn-ghost" href="{{ .url | relURL }}">{{ .label }}</a>{{ end }}
+      </div>
+      {{ with $people.leader }}
+      <a class="leader-chip" href="{{ "group/#leader" | relURL }}">
+        {{ partial "avatar.html" (dict "photo" .photo "name" .name "size" 44) }}
+        <span>
+          <span class="leader-chip-label">Led by</span> <strong>{{ .name }}</strong>
+          <span class="leader-chip-role">{{ .position }} · {{ $g.university }}</span>
+        </span>
+      </a>
+      {{ end }}
+    </div>
+    <figure class="hero-figure">
+      {{ partial "figures/titration-hero.html" . }}
+      {{ with $p.hero.figure_caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+    </figure>
+  </div>
+</section>
+
+{{ with $p.why }}
+<section class="section band">
+  <div class="container why-grid">
+    <div>
+      <p class="eyebrow">{{ .eyebrow }}</p>
+      <p class="stat">{{ .stat }}</p>
+      <p class="stat-caption">{{ .stat_caption }}</p>
+    </div>
+    <div class="why-body">{{ $.RenderString (dict "display" "block") .body }}</div>
+  </div>
+</section>
+{{ end }}
+
+{{ with $p.themes }}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Research</p>
+        <h2 class="section-title">What we work on</h2>
+      </div>
+      <a class="link-arrow" href="{{ "research/" | relURL }}">All research {{ partial "icon.html" "arrow-right" }}</a>
+    </div>
+    <div class="cards-3">
+      {{ range . }}
+      <a class="theme-card" href="{{ .url | relURL }}">
+        <span class="num">{{ .number }}</span>
+        <h3>{{ .title }}</h3>
+        <p>{{ .text | markdownify }}</p>
+        <span class="more">Read more {{ partial "icon.html" "arrow-right" }}</span>
+      </a>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+{{ with site.GetPage (printf "/publication/%s" site.Params.home.featured_publication) }}
+{{- $pub := . }}
+<section class="section-tight">
+  <div class="container">
+    <article class="feature">
+      <div class="feature-text">
+        <p class="eyebrow"><span class="badge badge-magenta">Featured paper</span>&nbsp; {{ $pub.Date.Format "January 2006" }}</p>
+        <h2 class="feature-title"><a href="{{ $pub.RelPermalink }}">{{ $pub.Title | markdownify }}</a></h2>
+        <div class="pub-authors">{{ partial "authors.html" (dict "page" $pub) }}</div>
+        <div class="pub-venue">{{ partial "venue.html" $pub }}</div>
+        {{ with $pub.Params.abstract }}<p class="feature-abstract">{{ . | markdownify | plainify | htmlUnescape | truncate 320 }}</p>{{ end }}
+        {{ partial "pub-links.html" (dict "page" $pub "compact" true) }}
+      </div>
+      {{ with partial "featured.html" $pub }}
+        {{- $img := partial "img.html" (dict "res" . "max" 1000) }}
+      <a class="feature-media" href="{{ $pub.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" loading="lazy" decoding="async"></a>
+      {{ end }}
+    </article>
+  </div>
+</section>
+{{ end }}
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">News</p>
+          <h2 class="section-title">Latest</h2>
+        </div>
+        <a class="link-arrow" href="{{ "event/" | relURL }}">All talks {{ partial "icon.html" "arrow-right" }}</a>
+      </div>
+      {{ partial "latest.html" site.Params.home.latest_count }}
+    </div>
+    <aside class="people-card">
+      <p class="eyebrow">People</p>
+      <h2>The group</h2>
+      <p>The subgroup is part of the <a href="{{ $g.host_lab_url }}" target="_blank" rel="noopener">{{ $g.host_lab }}</a> at {{ $g.university }}.</p>
+      <ul class="team-list">
+        {{ with $people.leader }}
+        <li>{{ partial "avatar.html" (dict "photo" .photo "name" .name "size" 44) }}<span><strong>{{ .name }}</strong><span class="role">{{ .role }}</span></span></li>
+        {{ end }}
+        {{ range $people.members }}
+        <li{{ if .placeholder }} class="is-placeholder"{{ end }}>{{ partial "avatar.html" (dict "photo" .photo "name" .name "size" 44) }}<span><strong>{{ .name }}</strong><span class="role">{{ .position }}</span></span></li>
+        {{ end }}
+        {{ with $people.host }}
+        <li>{{ partial "avatar.html" (dict "photo" .photo "name" .name "size" 44) }}<span><strong>{{ .title }} {{ .name }}</strong><span class="role">{{ .role }}</span></span></li>
+        {{ end }}
+      </ul>
+      <a class="link-arrow" href="{{ "group/" | relURL }}">Meet the group {{ partial "icon.html" "arrow-right" }}</a>
+    </aside>
+  </div>
+</section>
+
+{{ with $p.cta }}
+<section class="section-tight">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>{{ .title }}</h2>
+        <p>{{ .text }}</p>
+      </div>
+      <a class="btn btn-light" href="{{ .url | relURL }}">{{ .label }} {{ partial "icon.html" "arrow-right" }}</a>
+    </div>
+  </div>
+</section>
+{{ end }}
+{{ end }}

@@ -1,0 +1,19 @@
+{{ define "main" }}
+{{- $labels := dict "publication" "Paper" "event" "Talk" "post" "Writing" "slides" "Slides" }}
+{{- $eyebrow := "Index" }}
+{{- if eq .Kind "term" }}{{ $eyebrow = "Topic" }}{{ else if eq .Kind "taxonomy" }}{{ $eyebrow = "All topics" }}{{ end }}
+{{ partial "page-header.html" (dict "eyebrow" $eyebrow "title" .Title) }}
+<section class="section-tight">
+  <div class="container">
+    {{ with .Content }}<div class="prose" style="margin-bottom:2rem">{{ . }}</div>{{ end }}
+    <ul class="plain-list">
+      {{ range .Pages.ByDate.Reverse }}
+      <li>
+        <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+        <span class="muted">{{ with index $labels .Section }}{{ . }} · {{ end }}{{ .Date.Format "Jan 2006" }}</span>
+      </li>
+      {{ end }}
+    </ul>
+  </div>
+</section>
+{{ end }}
