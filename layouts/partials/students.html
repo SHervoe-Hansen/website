@@ -5,7 +5,7 @@
 */ -}}
 {{- $names := slice }}
 {{- range $kind := slice "members" "alumni" }}
-  {{- range index site.Data.people $kind }}
+  {{- range index hugo.Data.people $kind }}
     {{- with .name }}{{ $names = $names | append . }}{{ end }}
     {{- range .author_names }}{{ $names = $names | append . }}{{ end }}
   {{- end }}

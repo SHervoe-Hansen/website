@@ -15,7 +15,7 @@
 {{- /* Description: explicit description > summary > abstract > page summary > site description */}}
 {{- $desc := site.Params.description }}
 {{- if .Description }}{{ $desc = .Description }}
-{{- else if .Params.summary }}{{ $desc = .Params.summary | markdownify | plainify }}
+{{- else if .RawSummary }}{{ $desc = .RawSummary | markdownify | plainify }}
 {{- else if .Params.abstract }}{{ $desc = .Params.abstract | markdownify | plainify }}
 {{- else if .Params.lede }}{{ $desc = .Params.lede | markdownify | plainify }}
 {{- else if and .IsPage .Summary }}{{ $desc = .Summary | plainify }}

@@ -11,7 +11,7 @@
 {{- range where site.RegularPages "Section" "post" }}
   {{- $items = $items | append (dict "ts" .Date.Unix "date" .Date "kind" "Writing" "title" .Title "url" .RelPermalink "meta" "") }}
 {{- end }}
-{{- range site.Data.news }}
+{{- range hugo.Data.news }}
   {{- $d := time .date }}
   {{- $items = $items | append (dict "ts" $d.Unix "date" $d "kind" (.kind | default "News") "title" .title "url" (.url | default "") "meta" (.meta | default "")) }}
 {{- end }}

@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
-{{- $people := site.Data.people }}
-{{- $cv := site.Data.cv }}
+{{- $people := hugo.Data.people }}
+{{- $cv := hugo.Data.cv }}
 {{- $g := site.Params.group }}
 
 {{ with $people.leader }}

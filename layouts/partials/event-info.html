@@ -2,7 +2,7 @@
   Derives the kind (Talk / Poster / Talk & poster) and the presentation title of an event.
   Override with `presentation_kind:` and `presentation_title:` in the event's front matter.
 */ -}}
-{{- $summary := .Params.summary | default "" }}
+{{- $summary := .RawSummary | default "" }}
 {{- $s := lower $summary }}
 {{- $kind := .Params.presentation_kind | default "" }}
 {{- if not $kind }}

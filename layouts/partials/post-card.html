@@ -8,6 +8,6 @@
   <div class="body">
     <span class="eyebrow"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>{{ with .Params.tags }} · {{ index . 0 }}{{ end }}</span>
     <h2>{{ .Title }}</h2>
-    <p>{{ .Params.summary | default .Summary | markdownify | plainify | htmlUnescape | truncate 150 }}</p>
+    <p>{{ .RawSummary | default .Summary | markdownify | plainify | htmlUnescape | truncate 150 }}</p>
   </div>
 </a>

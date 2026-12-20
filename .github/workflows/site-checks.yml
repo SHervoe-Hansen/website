@@ -14,13 +14,13 @@ permissions:
   contents: read
 
 env:
-  HUGO_VERSION: '0.140.0'   # keep in step with netlify.toml
+  HUGO_VERSION: '0.172.4'   # keep in step with netlify.toml
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Hugo
         run: |
@@ -53,6 +53,6 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compare the publications with Crossref
         run: python3 tools/check_pubs.py

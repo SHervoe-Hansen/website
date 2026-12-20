@@ -4,7 +4,7 @@
 
 title: 'Stefan Hervø-Hansen · pH & Assembly Subgroup'
 baseURL: 'https://hervoe.dk/'
-languageCode: en-us
+locale: en-US
 defaultContentLanguage: en
 # Count CJK characters correctly (Japanese outreach post)
 hasCJKLanguage: true
@@ -87,8 +87,12 @@ markup:
 
 imaging:
   resampleFilter: lanczos
-  quality: 82
   anchor: smart
+  # Quality is set per format from Hugo 0.163 on.
+  jpeg:
+    quality: 82
+  webp:
+    quality: 82
 
 privacy:
   youtube:

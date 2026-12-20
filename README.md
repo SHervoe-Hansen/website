@@ -10,7 +10,7 @@ No Hugo modules or external themes are needed.
 hugo server
 ```
 
-Then open <http://localhost:1313>. Netlify builds the site from `main` with Hugo 0.140.0
+Then open <http://localhost:1313>. Netlify builds the site from `main` with Hugo 0.172.4
 (see `netlify.toml`).
 
 ## Where things live

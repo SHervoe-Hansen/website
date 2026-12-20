@@ -51,7 +51,7 @@
 
 {{- else if and (eq .Kind "section") (eq .Section "software") }}
   {{- $items := slice }}
-  {{- range site.Data.software }}
+  {{- range hugo.Data.software }}
     {{- $sw := dict "@type" "SoftwareSourceCode" "name" .name "url" (printf "%s#%s" $.Permalink (.name | urlize)) }}
     {{- with .tagline }}{{ $sw = merge $sw (dict "alternateName" .) }}{{ end }}
     {{- with .summary }}{{ $sw = merge $sw (dict "description" (. | markdownify | plainify | htmlUnescape | strings.TrimSpace)) }}{{ end }}

@@ -2,7 +2,7 @@
 {{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
 <section class="section-tight">
   <div class="container">
-    {{ range $i, $s := site.Data.software }}
+    {{ range $i, $s := hugo.Data.software }}
     <article class="sw-item" id="{{ $s.name | urlize }}">
     <div class="sw-feature{{ if not (modBool $i 2) }} is-flipped{{ end }}">
       <div class="sw-info">

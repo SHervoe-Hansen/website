@@ -4,11 +4,11 @@
   Usage: $links := partial "shortlinks.html" .
 */ -}}
 {{- $links := slice }}
-{{- range where site.AllPages "Params.short" "!=" nil }}
+{{- range where site.Pages "Params.short" "!=" nil }}
   {{- $p := . }}
   {{- with .Params.short }}{{ $links = $links | append (dict "short" . "target" $p.RelPermalink "label" ($p.Params.event | default $p.Title)) }}{{ end }}
 {{- end }}
-{{- range site.Data.shortlinks }}
+{{- range hugo.Data.shortlinks }}
   {{- $links = $links | append (dict "short" .short "target" .url "label" (.label | default .url)) }}
 {{- end }}
 {{- return $links }}

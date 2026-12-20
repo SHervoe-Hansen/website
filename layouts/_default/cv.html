@@ -5,8 +5,8 @@
 */}}
 {{- $p := site.Params }}
 {{- $g := $p.group }}
-{{- $cv := site.Data.cv }}
-{{- $people := site.Data.people }}
+{{- $cv := hugo.Data.cv }}
+{{- $people := hugo.Data.people }}
 {{- $orcid := "" }}
 {{- range $p.social }}{{ if eq .label "ORCID" }}{{ $orcid = .url }}{{ end }}{{ end }}
 {{- $pubs := (where site.RegularPages "Section" "publication").ByDate.Reverse }}
@@ -120,7 +120,7 @@
     </section>
     {{ end }}
 
-    {{ with site.Data.software }}
+    {{ with hugo.Data.software }}
     <section class="cv-section">
       <h2>Software <span lang="ja">ソフトウェア</span></h2>
       <ol class="cv-list">
