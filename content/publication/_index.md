@@ -1,16 +1,8 @@
 ---
-title: Publications
-cms_exclude: true
-
-# View.
-#   1 = List
-#   2 = Compact
-#   3 = Card
-#   4 = Citation
-view: 4
-
-# Optional header image (relative to `static/media/` folder).
-header:
-  caption: ''
-  image: ''
+title: 'Publications'
+eyebrow: 'Publications'
+heading: 'Publications'
+lede: >-
+  Peer-reviewed articles, newest first. Use the research themes below to filter the list.
+summary: 'Peer-reviewed publications on constant-pH simulation, free-energy methods, solvation and protein self-assembly.'
 ---

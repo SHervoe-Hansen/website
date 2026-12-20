@@ -1,0 +1,161 @@
+# Software shown on the Software page, in this order.
+#
+# logo:          SVG in /assets; logo_size is its intrinsic width and height,
+#                logo_width the width shown on the page (px).
+# public:        false hides the repository button (it would 404 while the repository is
+#                private) and shows private_note instead. Set it to true once the code is public.
+# links:         extra buttons, e.g. an archive or documentation. Empty urls are hidden.
+# snippet:       code shown in the Mac-style window, highlighted as snippet_lang.
+# authors, version, language, license_url:
+#                used in the page's structured data (schema.org) for search engines.
+# contributors:  people who contributed code; `role` is shown after the name.
+# cite:          the "How to cite" box. Keep it identical to the Zenodo record of the release,
+#                since that is what reference managers get from the DOI.
+# demo:          a notebook in the repository that visitors can open on Binder or Colab, and
+#                an optional looping video (mp4 in /assets) with a poster image.
+
+- name: 'PRIME'
+  tagline: 'Protonation-number Reweighting in Multi-pH Ensembles'
+  logo: 'images/software/prime-logo.svg'
+  logo_size: [302, 100]
+  logo_width: 200
+  status: 'Released · v1.0.0'
+  badges: ['Python 3.9+', 'NumPy · SciPy', 'MIT licence']
+  summary: >-
+    Free energies, titration curves and protonation-number distributions at any pH, from the
+    protonation numbers recorded in constant-pH simulations. PRIME is the multistate Bennett
+    acceptance ratio (MBAR) specialized to the semi-grand ensemble of protons. Because the pH
+    windows differ only through the number of bound protons, that number is all it needs.
+  features:
+    - 'Needs only the protonation number N(t), one integer per frame, and no energies, coordinates or site assignments, so it works with the output of any constant-pH code'
+    - 'Exact histogram compression, because the protonation number is discrete and bounded'
+    - 'Free energies, titration curves and Pr(N | pH) at any pH, including pH values that were never simulated'
+    - 'Block-bootstrap uncertainties, and a consistency test of whether the pH windows agree on every stepwise pK<sub>a</sub>'
+    - 'Thermodynamic integration (trapezoidal and Hermite rules) included for comparison'
+  credit: >-
+    By Stefan Hervø-Hansen and Nobuyuki Matubayasi. Reference implementation of
+    *Protonation-number Reweighting for pH-Dependent Free Energy Calculations* (paper in
+    preparation).
+  authors: ['Stefan Hervø-Hansen', 'Nobuyuki Matubayasi']
+  version: '1.0.0'
+  language: 'Python'
+  license_url: 'https://opensource.org/license/mit'
+  repo_url: 'https://github.com/SHervoe-Hansen/PRIME'
+  public: true
+  links:
+    - label: 'Zenodo archive'
+      url: 'https://doi.org/10.5281/zenodo.24522730'
+  cite:
+    authors: ['Hervø-Hansen, Stefan']
+    title: 'Protonation-number Reweighting for pH-Dependent Free Energy Calculations'
+    version: 'v1.0.0'
+    year: 2026
+    month: 'nov'
+    publisher: 'Zenodo'
+    doi: '10.5281/zenodo.24522731'
+    key: 'HervoeHansen2026PRIME'
+    note: >-
+      The paper describing PRIME is in preparation. Until it is published, please cite the
+      software.
+  demo:
+    notebook: 'Demonstration.ipynb'
+    branch: 'main'
+    binder: true
+    # Colab opens the notebook on its own, without the repository, so `import prime` fails
+    # unless the notebook installs PRIME first. Set to true once it does.
+    colab: false
+    text: >-
+      The demonstration notebook explains PRIME with small examples and makes the animation
+      shown here. Binder runs it in a temporary Jupyter session in your browser, with nothing
+      to install. The first start can take a few minutes.
+    video: 'media/prime/prime-fixed-point.mp4'
+    poster: 'media/prime/prime-fixed-point.jpg'
+    caption: >-
+      PRIME solving its equations for a toy system with three pH windows. The free energies
+      βΔΥ are adjusted until, after reweighting, each window is assigned exactly as many records
+      as it contributed.
+  snippet_title: 'quickstart.py'
+  snippet_lang: 'python'
+  snippet_caption: >-
+    The quick start from the PRIME README. `records[k]` holds the protonation numbers N(t) of
+    window k, simulated at `pHs[k]`.
+  snippet: |
+    import numpy as np
+    import prime
+
+    # records[k] is the integer array N(t) of window k, simulated at pHs[k]
+    H = prime.build_histograms(records, pHs, n_sites=n_sites)              # (K, n_sites + 1)
+    fit = prime.PRIME(H, pHs, n_sites=n_sites)
+
+    grid = np.linspace(2.0, 12.0, 101)
+    dY = fit.free_energy(grid, pH_ref=2.0)         # beta [Upsilon(pH) - Upsilon(2)]
+    mean, var = fit.mean(grid), fit.variance(grid) # titration curve and its slope
+    N, Pr = fit.distribution(7.0)                  # Pr(N | pH 7)
+    pKa = fit.stepwise_pka()                       # stepwise pKa of the steps N-1 -> N
+
+    # uncertainty from a block bootstrap of the histograms
+    h_blk = prime.block_histograms(records, pHs, n_blocks=32, n_sites=n_sites)
+    nominal, boots, lo, hi = prime.bootstrap(h_blk, pHs, prime.estimator_profiles, n_boot=1000)
+
+    # diagnostics
+    print(prime.format_consistency(fit.consistency(h_blk=h_blk)))   # do the windows agree on every pKa?
+    print(fit.connectivity()["n_components"])                        # 1 if the fit is identifiable
+
+- name: 'Protonica'
+  tagline: 'Constant-pH molecular dynamics for OpenMM'
+  logo: 'images/software/protonica-horizontal-light.svg'
+  logo_size: [1220, 138]
+  logo_width: 400
+  status: 'Pre-release · v0.1.0'
+  badges: ['Python 3.12+', 'OpenMM 8.2+', 'MIT licence']
+  summary: >-
+    Protonica treats protonation as a fluctuating degree of freedom in a semi-grand canonical
+    ensemble. Blocks of ordinary molecular dynamics alternate with titration sweeps that add or
+    remove protons at fixed pH. The sampling is done in explicit solvent, so the protonation state
+    of each site responds to the pH, its intrinsic pK<sub>a</sub> and its electrostatic
+    environment.
+  features:
+    - 'Titratable sites found automatically: Asp, Glu, His (both tautomers), Lys, Cys and Tyr'
+    - 'Two titration engines: NCMC switching, which samples the explicit-solvent ensemble exactly, and the hybrid explicit/implicit-solvent scheme from Amber, which is much cheaper per attempt'
+    - 'pH replica exchange over MPI, one GPU per replica'
+    - 'Titration curves and pK<sub>a</sub> from crash-safe protonation logs'
+    - 'An RMSE of about 1.1 pK<sub>a</sub> units against experiment for hen egg-white lysozyme (hybrid engine, pH replica exchange)'
+  credit: 'Developed by Stefan Hervø-Hansen with Nobuyuki Matubayasi at The University of Osaka.'
+  authors: ['Stefan Hervø-Hansen']
+  contributors:
+    - name: 'Kenzo Nagata'
+      role: "Bachelor's student, 2026"
+  version: '0.1.0'
+  language: 'Python'
+  license_url: 'https://opensource.org/license/mit'
+  repo_url: 'https://github.com/SHervoe-Hansen/Protonica'
+  public: false
+  private_note: 'The code is not public yet.'
+  snippet_title: 'quickstart.py'
+  snippet_lang: 'python'
+  snippet_caption: >-
+    The quickstart from the Protonica README. A capped aspartate is titrated at pH 4.0, which is
+    its pK<sub>a</sub>, so it should be protonated about half of the time. The API is still
+    changing.
+  snippet: |
+    from openmm import app, unit as u
+    from protonica import DATA_DIR
+    from protonica.cphforcefield import CpHForceField
+    from protonica.calibration import build_solvated_model_compound
+
+    ff = CpHForceField(str(DATA_DIR / "amber10-constph.xml"))
+    sim = build_solvated_model_compound(
+        app.PDBFile(str(DATA_DIR / "pdbs" / "ACE-ASP-NME.pdb")), ff,
+        hydrodef_xml=str(DATA_DIR / "carboxylprotons.xml"), extra_forcefield_files=["tip3p.xml"],
+        padding_nm=1.2, temperature=298.15 * u.kelvin,
+        pressure_bar=1.0, equilibration_steps=50_000,   # the 1 bar the reference energies assume
+    )
+    sim.setpH(4.0)
+    sim.openProtonationLog("asp_states.pro", system_name="ACE-ASP-NME", overwrite=True)
+    sim.runCpHMD(iterations=500, md_steps_per_iteration=1000)   # 500 sweeps · 2 ps MD each
+    sim.closeProtonationLog()
+    print(f"acceptance: {sim.acceptance_rate:.2f}")
+
+    from protonica.analysis import TitrationCurves
+    point = TitrationCurves.from_logs("asp_states.pro").sites[0].points[0]
+    print(f"protonated at pH 4.0: {point.fraction:.2f}")     # ~0.5: pH 4.0 is aspartate's pKa

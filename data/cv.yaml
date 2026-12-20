@@ -1,0 +1,59 @@
+# CV highlights for the subgroup leader, shown on the Group page.
+# Dates are 'YYYY-MM'. Leave `end` empty for a current position.
+
+experience:
+  - title: 'Specially Appointed Researcher'
+    org: 'The University of Osaka'
+    url: 'https://www.osaka-u.ac.jp/en'
+    location: 'Osaka, Japan'
+    start: '2024-06'
+    end: ''
+    note: 'Matubayasi Laboratory. Leading the pH & Assembly Subgroup.'
+  - title: 'JSPS Postdoctoral Research Fellow'
+    org: 'Japan Society for the Promotion of Science · Osaka University'
+    url: 'https://www.jsps.go.jp/english/'
+    location: 'Osaka, Japan'
+    start: '2022-04'
+    end: '2024-04'
+    note: >-
+      Free-energy calculations for the rational modification of molecular matter.
+      Outreach lectures at Japanese high schools on research, academic life and English.
+      Host: Nobuyuki Matubayasi.
+  - title: 'PhD student'
+    org: 'Lund University'
+    url: 'https://www.lunduniversity.lu.se/'
+    location: 'Lund, Sweden'
+    start: '2017-08'
+    end: '2021-10'
+    note: >-
+      Thermodynamics of biomolecular solvation by in silico methods. Taught Statistical
+      Thermodynamics & Molecular Simulations and Python Programming for Chemists.
+      Supervisor: Mikael Lund.
+
+education:
+  - degree: 'PhD in Theoretical Chemistry'
+    institution: 'Lund University'
+    year: 2021
+  - degree: 'MSc in Protein Chemistry'
+    institution: 'University of Copenhagen'
+    year: 2017
+  - degree: 'BSc in Biochemistry'
+    institution: 'University of Copenhagen'
+    year: 2015
+
+# Grants, fellowships and awards. Use `year`, or `current: true` for an ongoing grant.
+awards:
+  - title: 'HPCI System Research Project (principal investigator)'
+    org: 'High Performance Computing Infrastructure (HPCI), Japan'
+    year: 2026
+    note: 'Project hp260036: supercomputer time on Miyabi for constant-pH simulations.'
+  - title: 'JSPS Postdoctoral Fellowship for Research in Japan (Standard)'
+    org: 'Japan Society for the Promotion of Science'
+    url: 'https://www.jsps.go.jp/english/'
+    year: 2021
+    note: 'Project: “Protein Solubility and Aggregation in Solution”'
+  - title: 'Young Researchers grant'
+    org: 'Royal Physiographic Society of Lund'
+    url: 'https://www.fysiografen.se/en/'
+    year: 2019
+    note: 'Project: “Molecular Interpretation of Solvation in Salt Solutions”'
