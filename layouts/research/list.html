@@ -1,0 +1,67 @@
+{{ define "main" }}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+
+<nav class="container toc-strip" aria-label="Research themes">
+  {{ range .Params.themes }}<a href="#{{ .id }}"><span class="num">{{ .number }}</span>{{ .title }}</a>{{ end }}
+</nav>
+
+{{ with .Params.origin }}
+<section class="container origin">
+  <div>
+    <p class="eyebrow">Where we come from</p>
+    <h2 style="margin-top:.8rem">{{ .title }}</h2>
+  </div>
+  <div class="prose">{{ $.RenderString (dict "display" "block") .body }}</div>
+</section>
+{{ end }}
+
+{{- $pubs := where site.RegularPages "Section" "publication" }}
+<div class="container">
+  {{ range $i, $t := .Params.themes }}
+  <section class="theme-block{{ if not (modBool $i 2) }} is-flipped{{ end }}" id="{{ $t.id }}">
+    <div class="theme-text">
+      <p class="eyebrow"><span class="theme-number">{{ $t.number }}</span> · {{ $t.kicker }}</p>
+      <h2>{{ $t.title }}</h2>
+      <div class="prose">{{ $.RenderString (dict "display" "block") $t.body }}</div>
+      {{ with $t.questions }}
+      <ul class="questions" aria-label="Open questions">
+        {{ range . }}<li><span>{{ . | markdownify }}</span></li>{{ end }}
+      </ul>
+      {{ end }}
+      {{ with $t.try }}
+      <p class="theme-try"><a class="btn btn-ghost" href="{{ .url | relURL }}">{{ partial "icon.html" "cube" }}{{ .label }}</a></p>
+      {{ end }}
+    </div>
+    <div class="theme-side">
+      {{ with $t.figure }}
+      <figure class="figure-card">
+        {{ with .partial }}{{ partial . $ }}{{ end }}
+        {{ with .page }}{{ with site.GetPage . }}{{ with .Resources.GetMatch $t.figure.resource }}
+          {{- $img := partial "img.html" (dict "res" . "max" 1200) }}
+        <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $t.figure.caption | markdownify | plainify }}" loading="lazy" decoding="async">
+        {{ end }}{{ end }}{{ end }}
+        {{ with .caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+      </figure>
+      {{ end }}
+      {{ with $t.pubs_theme }}
+        {{- $rel := where $pubs "Params.themes" "intersect" (slice .) }}
+        {{ with $rel }}
+      <div class="related">
+        <h3>Related publications</h3>
+        <ul class="cite-list">
+          {{ range first 4 .ByDate.Reverse }}
+          <li><a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a><span class="pub-venue">{{ partial "venue.html" . }}</span></li>
+          {{ end }}
+        </ul>
+        <a class="link-arrow" href="{{ "publication/" | relURL }}?theme={{ $t.pubs_theme }}">All {{ len . }} on this theme {{ partial "icon.html" "arrow-right" }}</a>
+      </div>
+        {{ end }}
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+</div>
+{{ with .Content }}
+<div class="container"><div class="prose after-note">{{ . }}</div></div>
+{{ end }}
+{{ end }}

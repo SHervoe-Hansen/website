@@ -1,0 +1,4 @@
+{{- /* Journal name (short form, without the leading "In ") and year. */ -}}
+{{- $v := .Params.publication_short | default .Params.publication | default "" }}
+{{- $v = strings.TrimPrefix "In " $v }}
+{{- $v | markdownify }}{{ with .Date }}{{ if $v }} · {{ end }}{{ .Format "2006" }}{{ end }}

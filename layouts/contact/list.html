@@ -1,0 +1,53 @@
+{{ define "main" }}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+{{- $c := site.Params.contact }}
+
+{{ with .Params.note }}
+<section class="container">
+  <div class="upfront">{{ . | markdownify }}</div>
+</section>
+{{ end }}
+
+{{ with .Params.paths }}
+<section class="section-tight">
+  <div class="container paths">
+    {{ range $i, $p := . }}
+    <article class="path">
+      <span class="num">0{{ add $i 1 }}</span>
+      <h2>{{ $p.title }}</h2>
+      <p>{{ $p.text | markdownify }}</p>
+    </article>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<section class="section-tight">
+  <div class="container join-grid">
+    <div>
+      <p class="eyebrow">What we can offer</p>
+      {{ with .Params.offer }}
+      <ul class="learn-list">{{ range . }}<li><span>{{ . | markdownify }}</span></li>{{ end }}</ul>
+      {{ end }}
+      <div class="prose">{{ .Content }}</div>
+    </div>
+    {{ with .Params.contact }}
+    <aside class="contact-card" id="contact">
+      <h2>{{ .title }}</h2>
+      <p>{{ .text }}</p>
+      {{ with $c.email }}
+      <a class="btn btn-light" href="mailto:{{ . }}?subject={{ replace (urlquery $.Params.contact.subject) "+" "%20" }}">{{ partial "icon.html" "mail" }}{{ . }}</a>
+      {{ end }}
+      <address>
+        {{ site.Params.group.host_lab }}<br>
+        {{ site.Params.group.department }}<br>
+        {{ site.Params.group.university }}<br>
+        {{ range $c.address }}{{ . }}<br>{{ end }}
+        {{ with $c.directions }}<span style="display:block;margin-top:.6rem">{{ . }}</span>{{ end }}
+        {{ with $c.map_url }}<a href="{{ . }}" target="_blank" rel="noopener">Open in maps {{ partial "icon.html" "arrow-up-right" }}</a>{{ end }}
+      </address>
+    </aside>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

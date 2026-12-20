@@ -1,0 +1,27 @@
+{{- /*
+  Figure with optional caption. Resolves `src` against the page bundle first.
+  Params: src, caption, alt, numbered ("true"), width, class, id
+*/ -}}
+{{- $src := .Get "src" }}
+{{- $res := false }}
+{{- with .Page.Resources.GetMatch $src }}{{ $res = . }}{{ end }}
+{{- if not $res }}{{ with resources.Get $src }}{{ $res = . }}{{ end }}{{ end }}
+{{- $url := $src }}
+{{- $w := 0 }}{{ $h := 0 }}
+{{- with $res }}
+  {{- $img := . }}
+  {{- if in (slice "image/jpeg" "image/png") .MediaType.Type }}
+    {{- $img = partial "img.html" (dict "res" . "max" 1600) }}
+    {{- $w = $img.Width }}{{ $h = $img.Height }}
+  {{- end }}
+  {{- $url = $img.RelPermalink }}
+{{- end }}
+{{- $caption := .Get "caption" }}
+{{- $numbered := eq (.Get "numbered") "true" }}
+<figure class="figure{{ if $numbered }} numbered{{ end }}{{ with .Get "class" }} {{ . }}{{ end }}"{{ with .Get "id" }} id="{{ . }}"{{ end }}>
+  <img src="{{ $url }}" alt="{{ .Get "alt" | default ($caption | markdownify | plainify) }}"{{ with .Get "width" }} style="width:{{ . }}"{{ else }}{{ if $w }} width="{{ $w }}" height="{{ $h }}"{{ end }}{{ end }} loading="lazy" decoding="async">
+  {{- with $caption }}
+  <figcaption>{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>
+{{- /* trim */ -}}

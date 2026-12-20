@@ -1,0 +1,2 @@
+{{- /* Sets attributes on the current reveal.js slide, e.g. {{< slide background-image="bg.jpg" >}} */ -}}
+<span class="slide-attrs" hidden{{ range $k, $v := .Params }} {{ printf "data-%s=%q" $k (string $v) | safeHTMLAttr }}{{ end }}></span>

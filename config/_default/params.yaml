@@ -1,111 +1,79 @@
-# SITE SETUP
-# Guide: https://wowchemy.com/docs/getting-started/
-# Documentation: https://wowchemy.com/docs/
-# This file is formatted using YAML syntax - learn more at https://learnxinyminutes.com/docs/yaml/
+# Site settings: who you are, your group, and how to reach you.
+# Most text on the site comes from the files in /content and /data;
+# the values here are reused across many pages (header, footer, SEO).
 
-# Appearance
+description: >-
+  Stefan Hervø-Hansen leads the pH & Assembly Subgroup in the Matubayasi Laboratory at
+  The University of Osaka. The subgroup develops constant-pH simulation methods and free-energy
+  theory for pH-stabilized fibrils.
 
-appearance:
-  theme_day: minimal
-  theme_night: minimal
-  font: minimal
-  font_size: L
+# ------------------------------------------------------------------ people
+author:
+  name: 'Stefan Hervø-Hansen'
+  short_name: 'S. Hervø-Hansen'
+  position: 'Specially Appointed Researcher'
+  group_role: 'Subgroup leader'
+  email: 'stefan@cheng.es.osaka-u.ac.jp'
+  # Image inside /assets
+  photo: 'images/people/stefan-hervoe-hansen.png'
 
-# SEO
+group:
+  name: 'pH & Assembly Subgroup'
+  host_lab: 'Matubayasi Laboratory'
+  host_lab_url: 'http://www.cheng.es.osaka-u.ac.jp/matubayasi/english/index.html'
+  host_pi: 'Prof. Nobuyuki Matubayasi'
+  department: 'Division of Chemical Engineering, Graduate School of Engineering Science'
+  university: 'The University of Osaka'
+  university_url: 'https://www.osaka-u.ac.jp/en'
 
-marketing:
-  seo:
-    site_type: Person
-    local_business_type: ''
-    org_name: ''
-    description: 'A highly-customizable Hugo academic resume theme powered by Wowchemy website builder.'
-    twitter: 'wowchemy'
-  analytics:
-    google_analytics: ''
-    baidu_tongji: ''
-  verification:
-    google: ''
-    baidu: ''
+# ------------------------------------------------------------------ contact
+contact:
+  email: 'stefan@cheng.es.osaka-u.ac.jp'
+  # Left empty on purpose so a mobile number is not published. Add it back to show it.
+  phone: ''
+  address:
+    - '1-3 Machikaneyama-cho'
+    - 'Toyonaka, Osaka 560-8531'
+    - 'Japan'
+  directions: 'Enter the building, take the stairs to the 2nd floor and walk straight to the end of the corridor.'
+  map_url: 'https://www.google.com/maps/search/?api=1&query=34.804151,135.455414'
 
-# Site header
+# Your researchmap page (https://researchmap.jp/...), shown on the CV when filled in.
+researchmap: ''
 
-header:
-  navbar:
-    enable: true
-    align: l
-    show_logo: true
-    show_language: false
-    show_day_night: true
-    show_search: true
-    highlight_active_link: true
+# Shown in the footer and on the Group page. Remove a line to hide it.
+social:
+  - label: 'Email'
+    url: 'mailto:stefan@cheng.es.osaka-u.ac.jp'
+  - label: 'Google Scholar'
+    url: 'https://scholar.google.co.uk/citations?user=o6yyqi8AAAAJ'
+  - label: 'ORCID'
+    url: 'https://orcid.org/0000-0002-9629-9195'
+  - label: 'GitHub'
+    url: 'https://github.com/SHervoe-Hansen'
+  - label: 'LinkedIn'
+    url: 'https://www.linkedin.com/in/stefan-herv%C3%B8-hansen-526732134/'
 
-# Site footer
+# ------------------------------------------------------------------ research themes
+# Used to filter publications and to list related papers on the Research page.
+# Tag a publication with `themes: [ph, assembly]` in its front matter.
+themes:
+  - id: ph
+    label: 'pH & electrostatics'
+  - id: assembly
+    label: 'Aggregation & assembly'
+  - id: methods
+    label: 'Free-energy methods'
+  - id: solvation
+    label: 'Solvation & co-solvents'
 
-footer:
-  copyright:
-    notice: '© {year} Stefan Hervø-Hansen. This work is licensed under {license}'
-    license:
-      enable: true
-      allow_derivatives: false
-      share_alike: true
-      allow_commercial: false
+# ------------------------------------------------------------------ home page
+home:
+  # Folder name in /content/publication to spotlight on the home page.
+  featured_publication: 'insulin_characterization'
+  latest_count: 6
 
-# Localization
-
-locale:
-  date_format: 'Jan 2, 2006'
-  time_format: '3:04 PM'
-  address_format: en-us
-
-# Site features
-
-features:
-  syntax_highlighter:
-    enable: true
-    extra_languages:
-      - r
-      - latex
-  math:
-    enable: true
-  privacy_pack:
-    enable: false
-  repository:
-    url: 'https://github.com/<username>/<repository>'
-    content_dir: content
-    branch: master
-  avatar:
-    gravatar: false
-    shape: circle
-  comment:
-    provider: ''
-    disqus:
-      shortname: ''
-      show_count: true
-    commento:
-      url: ''
-  search:
-    provider: wowchemy
-    algolia:
-      app_id: ''
-      api_key: ''
-      index_name: ''
-      show_logo: false
-#  map:
-#    provider: 'google'
-#    api_key: ''
-#    zoom: 15
-
-# Extensions
-
-extensions:
-  cms:
-    branch: main
-    local_backend: false
-  academicons:
-    enable: true
-
-# Security
-
-security:
-  # Allow frame for embedding speaker notes in slides
-  allow_frame: true
+# ------------------------------------------------------------------ footer
+license:
+  name: 'CC BY-NC-ND 4.0'
+  url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/'

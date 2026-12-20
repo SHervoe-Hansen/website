@@ -1,0 +1,117 @@
+{{ define "main" }}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+<section class="section-tight">
+  <div class="container">
+    {{ range $i, $s := site.Data.software }}
+    <article class="sw-item" id="{{ $s.name | urlize }}">
+    <div class="sw-feature{{ if not (modBool $i 2) }} is-flipped{{ end }}">
+      <div class="sw-info">
+        {{- $logo := false }}
+        {{- with $s.logo }}{{ $logo = resources.Get . }}{{ end }}
+        {{ if $logo }}
+        {{- $size := $s.logo_size | default (slice 1220 138) }}
+        <h2 class="sw-logo-heading"><img class="sw-logo" src="{{ $logo.RelPermalink }}" alt="{{ $s.name }}" width="{{ index $size 0 }}" height="{{ index $size 1 }}" style="width: min(100%, {{ $s.logo_width | default 400 }}px)"></h2>
+        {{ else }}
+        <h2 class="sw-name">{{ $s.name }}</h2>
+        {{ end }}
+        {{ with $s.tagline }}<p class="sw-tagline">{{ . }}</p>{{ end }}
+        <div class="sw-meta">
+          {{ with $s.status }}<span class="badge">{{ . }}</span>{{ end }}
+          {{ range $s.badges }}<span class="badge badge-muted">{{ . }}</span>{{ end }}
+        </div>
+        {{ with $s.summary }}<p class="sw-summary">{{ . | markdownify }}</p>{{ end }}
+        {{ with $s.features }}
+        <ul class="feature-list">{{ range . }}<li><span>{{ . | markdownify }}</span></li>{{ end }}</ul>
+        {{ end }}
+        <div class="sw-actions">
+          {{ if and $s.public $s.repo_url }}
+          <a class="btn btn-primary" href="{{ $s.repo_url }}" target="_blank" rel="noopener">{{ partial "icon.html" "code" }}View on GitHub</a>
+          {{ else }}
+          {{ with $s.private_note }}<p class="sw-note">{{ partial "icon.html" "lock" }}{{ . }}</p>{{ end }}
+          {{ end }}
+          {{ range $s.links }}{{ if .url }}<a class="btn btn-ghost" href="{{ .url }}" target="_blank" rel="noopener">{{ partial "icon.html" "link" }}{{ .label }}</a>{{ end }}{{ end }}
+        </div>
+        {{ with $s.credit }}<p class="sw-credit">{{ . | markdownify }}</p>{{ end }}
+        {{ with $s.contributors }}<p class="sw-credit">With contributions from {{ range $j, $c := . }}{{ if $j }}, {{ end }}<a href="{{ "group/#members" | relURL }}">{{ $c.name }}</a>{{ with $c.role }} ({{ . }}){{ end }}{{ end }}.</p>{{ end }}
+
+        {{ with $s.cite }}
+        {{- /* Short author names for the reference, e.g. "Hervø-Hansen, S." */}}
+        {{- $short := slice }}
+        {{- range .authors }}
+          {{- $parts := split . ", " }}
+          {{- $initials := slice }}
+          {{- range split (index $parts 1 | default "") " " }}{{ with . }}{{ $initials = $initials | append (printf "%s." (substr . 0 1)) }}{{ end }}{{ end }}
+          {{- $short = $short | append (printf "%s, %s" (index $parts 0) (delimit $initials " ")) }}
+        {{- end }}
+        {{- $id := printf "bib-%s" ($s.name | urlize) }}
+        <div class="sw-cite" id="cite-{{ $s.name | urlize }}">
+          <h3 class="mini-title">How to cite</h3>
+          <p class="sw-cite-ref">{{ delimit $short ", " " & " }} ({{ .year }}). <i>{{ .title }}</i>{{ with .version }} ({{ . }}){{ end }}. {{ .publisher }}. <a href="https://doi.org/{{ .doi }}">https://doi.org/{{ .doi }}</a></p>
+          {{ with .note }}<p class="sw-cite-note">{{ . | markdownify }}</p>{{ end }}
+          <details class="sw-bib">
+            <summary>BibTeX</summary>
+            <div class="bibtex">
+              <button type="button" class="pill copy-btn" data-copy="{{ $id }}">{{ partial "icon.html" "copy" }}<span data-label>Copy</span></button>
+<pre id="{{ $id }}"><code>@software{ {{- .key }},
+  author    = { {{- delimit .authors " and " }}},
+  title     = { {{- .title }}},
+  year      = { {{- .year }}},
+  {{- with .month }}
+  month     = {{ . }},{{ end }}
+  publisher = { {{- .publisher }}},
+  {{- with .version }}
+  version   = { {{- . }}},{{ end }}
+  doi       = { {{- .doi }}},
+  url       = {https://doi.org/{{ .doi }}}
+}</code></pre>
+            </div>
+          </details>
+        </div>
+        {{ end }}
+      </div>
+
+      {{ with $s.snippet }}
+      <figure class="code-window-wrap">
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-window-title">{{ $s.snippet_title | default "example" }}</span>
+            <button type="button" class="code-copy" data-copy="code-{{ $i }}">{{ partial "icon.html" "copy" }}<span data-label>Copy</span></button>
+          </div>
+          <div class="code-window-body" id="code-{{ $i }}">
+            {{- transform.Highlight (strings.TrimRight "\n" .) ($s.snippet_lang | default "python") "style=github-dark,noClasses=true,tabWidth=4" -}}
+          </div>
+        </div>
+        {{ with $s.snippet_caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+      </figure>
+      {{ end }}
+    </div>
+
+      {{ with $s.demo }}
+      {{- $repo := strings.TrimPrefix "https://github.com/" $s.repo_url | strings.TrimSuffix "/" }}
+      {{- $branch := .branch | default "main" }}
+      <div class="sw-demo">
+        <div class="sw-demo-text">
+          <h3 class="mini-title">Try it in your browser</h3>
+          {{ with .text }}<p>{{ . | markdownify }}</p>{{ end }}
+          <div class="sw-actions">
+            {{ if .binder }}<a class="btn btn-ghost" href="https://mybinder.org/v2/gh/{{ $repo }}/HEAD?labpath={{ .notebook }}" target="_blank" rel="noopener">{{ partial "icon.html" "arrow-up-right" }}Run on Binder</a>{{ end }}
+            {{ if .colab }}<a class="btn btn-ghost" href="https://colab.research.google.com/github/{{ $repo }}/blob/{{ $branch }}/{{ .notebook }}" target="_blank" rel="noopener">{{ partial "icon.html" "arrow-up-right" }}Open in Colab</a>{{ end }}
+            <a class="btn btn-ghost" href="https://nbviewer.org/github/{{ $repo }}/blob/{{ $branch }}/{{ .notebook }}" target="_blank" rel="noopener">{{ partial "icon.html" "file" }}Read the notebook</a>
+          </div>
+        </div>
+        {{ with .video }}{{ with resources.Get . }}
+        {{- $poster := false }}{{ with $s.demo.poster }}{{ $poster = resources.Get . }}{{ end }}
+        <figure class="sw-video">
+          <video src="{{ .RelPermalink }}"{{ with $poster }} poster="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}"{{ end }} muted loop playsinline preload="none" controls data-autoplay{{ with $s.demo.caption }} aria-label="Animation: {{ . | markdownify | plainify }}"{{ end }}></video>
+          {{ with $s.demo.caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
+        </figure>
+        {{ end }}{{ end }}
+      </div>
+      {{ end }}
+    </article>
+    {{ end }}
+    {{ with .Content }}<div class="prose after-note">{{ . }}</div>{{ end }}
+  </div>
+</section>
+{{ end }}

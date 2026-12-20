@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+{{- /* Split at build time. main.js moves talks that have ended since the last build to "Past". */}}
+{{- $now := now }}
+{{- $all := .Pages.ByDate.Reverse }}
+{{- $upcoming := where $all "Date" "ge" $now }}
+{{- $past := where $all "Date" "lt" $now }}
+<div class="container talks">
+  <div class="talk-group" data-talks="upcoming"{{ if not $upcoming }} hidden{{ end }}>
+    <div class="section-head" style="margin:2.5rem 0 0"><p class="eyebrow">Upcoming</p></div>
+    {{ range $upcoming.ByDate }}{{ partial "event-item.html" . }}{{ end }}
+  </div>
+  <div class="talk-group" data-talks="past">
+    <div class="section-head" style="margin:3rem 0 0" data-talks-head{{ if not $upcoming }} hidden{{ end }}><p class="eyebrow">Past</p></div>
+    {{ range $past }}{{ partial "event-item.html" . }}{{ end }}
+  </div>
+</div>
+{{ end }}

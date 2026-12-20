@@ -1,0 +1,50 @@
+{{ define "main" }}
+{{- $notes := .Params.author_notes | default slice }}
+{{- $legend := slice }}
+{{- range $notes }}{{ if and . (not (in $legend .)) }}{{ $legend = $legend | append . }}{{ end }}{{ end }}
+{{- $students := partialCached "students.html" . "students" }}
+{{- $hasStudent := false }}
+{{- range .Params.authors }}{{ if in $students (strings.TrimSpace .) }}{{ $hasStudent = true }}{{ end }}{{ end }}
+<article class="article">
+  <header class="article-header container">
+    <p class="eyebrow"><a href="{{ "publication/" | relURL }}">Publications</a> · {{ .Date.Format "2006" }}</p>
+    <h1 class="pub-h1">{{ .Title | markdownify }}</h1>
+    <p class="article-authors">{{ partial "authors.html" (dict "page" . "full" true) }}</p>
+    {{ if or $legend $hasStudent }}<p class="author-legend">{{ if $hasStudent }}<span class="student-mark">†</span> Supervised student{{ end }}{{ if and $hasStudent $legend }} · {{ end }}{{ with $legend }}<span class="author-note">*</span> {{ delimit . "; " }}{{ end }}</p>{{ end }}
+    <p class="meta-line">{{ with .Params.publication }}{{ strings.TrimPrefix "In " . | markdownify }} · {{ end }}{{ .Date.Format "2 January 2006" }}</p>
+    <div class="actions">{{ partial "pub-links.html" (dict "page" . "compact" false) }}</div>
+  </header>
+
+  <div class="container pub-layout">
+    <div class="prose">
+      {{ with .Params.abstract }}
+      <h2 style="margin-top:0">Abstract</h2>
+      {{ $.RenderString (dict "display" "block") . }}
+      {{ end }}
+      {{ .Content }}
+      {{ with .Resources.GetMatch "cite.bib" }}
+      <h2 id="cite">Cite</h2>
+      <div class="bibtex">
+        <button type="button" class="pill copy-btn" data-copy="bibtex">{{ partial "icon.html" "copy" }}<span data-label>Copy</span></button>
+        <pre id="bibtex"><code>{{ .Content | strings.TrimSpace }}</code></pre>
+      </div>
+      {{ end }}
+      {{ with .Params.tags }}
+      <div class="tags">
+        {{ range . }}{{ with site.GetPage (printf "/tags/%s" (urlize .)) }}<a class="tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+      </div>
+      {{ end }}
+      <a class="link-arrow back-link" href="{{ "publication/" | relURL }}">{{ partial "icon.html" "arrow-left" }} All publications</a>
+    </div>
+    <aside class="pub-aside">
+      {{ with partial "featured.html" . }}
+        {{- $img := partial "img.html" (dict "res" . "max" 900) }}
+      <figure>
+        <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="Graphical abstract" loading="lazy" decoding="async">
+        {{ with $.Params.image }}{{ with .caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}{{ end }}
+      </figure>
+      {{ end }}
+    </aside>
+  </div>
+</article>
+{{ end }}

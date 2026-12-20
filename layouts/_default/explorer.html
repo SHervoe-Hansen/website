@@ -1,0 +1,59 @@
+{{ define "main" }}
+{{- /* The fibril titration explorer. Data: assets/data/insulin-glu.json (tools/make_explorer_data.py). */}}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+{{- $data := resources.Get "data/insulin-glu.json" | fingerprint }}
+<section class="section-tight">
+  <div class="container">
+    <div class="fx" data-explorer data-src="{{ $data.RelPermalink }}">
+      <div class="fx-controls">
+        <div class="fx-control">
+          <span class="fx-label" id="fx-layers-label">Layers in the model</span>
+          <div class="fx-seg" role="group" aria-labelledby="fx-layers-label" data-layers></div>
+        </div>
+        <div class="fx-control fx-ph">
+          <label class="fx-label" for="fx-ph">pH <output class="fx-ph-value" for="fx-ph" data-ph-value>–</output></label>
+          <div class="fx-ph-row">
+            <input type="range" id="fx-ph" min="0" max="0" step="1" value="0" data-ph disabled>
+            <button type="button" class="pill fx-play" data-play aria-pressed="false" disabled><span class="fx-icon-play">{{ partial "icon.html" "play" }}</span><span class="fx-icon-pause">{{ partial "icon.html" "pause" }}</span><span data-label>Play</span></button>
+          </div>
+          <div class="fx-ph-scale" aria-hidden="true"><span>acidic</span><span>basic</span></div>
+        </div>
+      </div>
+
+      <div class="fx-body">
+        <figure class="fx-panel">
+          <figcaption class="fx-panel-title">
+            <span data-stack-title>Glutamates by layer</span>
+            <button type="button" class="pill fx-3d-toggle" data-3d aria-pressed="false">{{ partial "icon.html" "cube" }}<span data-label>3D view</span></button>
+          </figcaption>
+          <div class="fx-stack" data-stack></div>
+          <div class="fx-3d" data-3d-panel hidden>
+            <div class="fx-3d-view" data-3d-view tabindex="0" role="application" aria-label="The seven-layer insulin fibril. Drag, or use the arrow keys, to turn it."></div>
+            <p class="fx-3d-hint">Drag to turn the fibril. The lines trace the backbone and the spheres are the glutamates.</p>
+          </div>
+          <div class="fx-legend" aria-hidden="true">
+            <span><i class="fx-key fx-key-prot"></i>protonated (neutral)</span>
+            <span><i class="fx-key fx-key-charged"></i>charged (−1)</span>
+          </div>
+        </figure>
+        <figure class="fx-panel">
+          <figcaption class="fx-panel-title" data-chart-title>Titration curve</figcaption>
+          <div class="fx-chart" data-chart></div>
+          <div class="fx-legend" aria-hidden="true">
+            <span><i class="fx-line fx-line-sel"></i>selected glutamate</span>
+            <span data-legend-other><i class="fx-line fx-line-other"></i>other layers</span>
+            <span><i class="fx-line fx-line-mono"></i>native monomer</span>
+          </div>
+        </figure>
+      </div>
+
+      <p class="fx-readout" aria-live="polite" data-readout>Loading the simulation data…</p>
+      <noscript><p class="fx-readout">The explorer needs JavaScript. The same data are shown in the figures of <a href="{{ "publication/insulin_characterization/" | relURL }}">our paper</a>.</p></noscript>
+    </div>
+
+    <div class="prose fx-text">{{ .Content }}</div>
+  </div>
+</section>
+{{- $js := resources.Get "js/explorer.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{ end }}

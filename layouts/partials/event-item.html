@@ -1,0 +1,17 @@
+{{- $info := partial "event-info.html" . }}
+<article class="talk" data-end="{{ (.Params.date_end | default .Date) | time.Format "2006-01-02" }}">
+  <div class="talk-date">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "daterange.html" . }}</time>
+    <span class="kind">{{ $info.kind }}</span>
+  </div>
+  <div class="talk-body">
+    <h2><a href="{{ .RelPermalink }}">{{ .Params.event | default .Title }}</a></h2>
+    {{ with $info.ptitle }}<p class="ptitle">{{ . | markdownify }}</p>{{ end }}
+    {{ with .Params.location }}<p class="where">{{ partial "icon.html" "pin" }}{{ . }}{{ with $.Params.address }}{{ with .city }}, {{ . }}{{ end }}{{ with .country }}, {{ . }}{{ end }}{{ end }}</p>{{ end }}
+    {{ partial "event-links.html" . }}
+  </div>
+  {{ with partial "featured.html" . }}
+    {{ $t := .Fill "480x320 Center jpg q80" }}
+  <a class="talk-thumb" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async"></a>
+  {{ end }}
+</article>

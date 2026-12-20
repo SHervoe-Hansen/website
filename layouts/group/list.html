@@ -1,0 +1,150 @@
+{{ define "main" }}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+{{- $people := site.Data.people }}
+{{- $cv := site.Data.cv }}
+{{- $g := site.Params.group }}
+
+{{ with $people.leader }}
+<section class="section" id="leader">
+  <div class="container leader">
+    <div class="leader-photo">
+      {{ with resources.Get .photo }}{{ $t := .Fill "680x850 Center" }}
+      <img src="{{ $t.RelPermalink }}" width="340" height="425" alt="Portrait of {{ $people.leader.name }}">
+      {{ end }}
+    </div>
+    <div>
+      <p class="role">{{ .role }}</p>
+      <h2>{{ .name }}</h2>
+      <p class="position">{{ .position }} · {{ $g.host_lab }}, {{ $g.university }}</p>
+      <div class="prose">{{ $.RenderString (dict "display" "block") .bio }}</div>
+      <div class="link-row">
+        <a class="pill" href="{{ "cv/" | relURL }}">{{ partial "icon.html" "file" }}CV</a>
+        {{ range site.Params.social }}
+        <a class="pill" href="{{ .url }}"{{ if not (hasPrefix .url "mailto:") }} target="_blank" rel="noopener"{{ end }}>{{ if hasPrefix .url "mailto:" }}{{ partial "icon.html" "mail" }}{{ else }}{{ partial "icon.html" "arrow-up-right" }}{{ end }}{{ .label }}</a>
+        {{ end }}
+      </div>
+      {{ with .interests }}
+      <div class="interests"><span class="eyebrow">Interests</span>{{ range . }}<span class="tag">{{ . }}</span>{{ end }}</div>
+      {{ end }}
+    </div>
+  </div>
+
+  <div class="container cv-grid">
+    {{ with $cv.experience }}
+    <div>
+      <h3 class="mini-title">Experience</h3>
+      <ol class="timeline">
+        {{ range . }}
+        {{- $start := time (printf "%s-01" .start) }}
+        <li>
+          <span class="when">{{ $start.Format "Jan 2006" }} – {{ with .end }}{{ (time (printf "%s-01" .)).Format "Jan 2006" }}{{ else }}present{{ end }}</span>
+          <span class="what">{{ .title }}</span>
+          <span class="where">{{ with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .org }}{{ with .url }}</a>{{ end }}{{ with .location }} · {{ . }}{{ end }}</span>
+          {{ with .note }}<span class="note">{{ . | markdownify }}</span>{{ end }}
+        </li>
+        {{ end }}
+      </ol>
+    </div>
+    {{ end }}
+    {{ with $cv.education }}
+    <div>
+      <h3 class="mini-title">Education</h3>
+      <ol class="timeline">
+        {{ range . }}
+        <li>
+          <span class="when">{{ .year }}</span>
+          <span class="what">{{ .degree }}</span>
+          <span class="where">{{ .institution }}</span>
+        </li>
+        {{ end }}
+      </ol>
+    </div>
+    {{ end }}
+    {{ with $cv.awards }}
+    <div>
+      <h3 class="mini-title">Grants &amp; fellowships</h3>
+      <ol class="timeline">
+        {{ range . }}
+        <li>
+          <span class="when">{{ with .year }}{{ . }}{{ else }}{{ if .current }}Current{{ end }}{{ end }}</span>
+          <span class="what">{{ .title }}</span>
+          <span class="where">{{ with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .org }}{{ with .url }}</a>{{ end }}</span>
+          {{ with .note }}<span class="note">{{ . | markdownify }}</span>{{ end }}
+        </li>
+        {{ end }}
+      </ol>
+    </div>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<section class="section band" id="members">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Members</p>
+        <h2 class="section-title">Students</h2>
+      </div>
+    </div>
+    <div class="members">
+      {{ range $people.members }}
+      <article class="member{{ if .placeholder }} is-placeholder{{ end }}">
+        {{ partial "avatar.html" (dict "photo" .photo "name" .name "size" 76) }}
+        <div>
+          <p class="pos">{{ .position }}</p>
+          <h3>{{ .name }}</h3>
+          {{ with .name_ja }}<p class="name-ja" lang="ja">{{ . }}</p>{{ end }}
+          {{ with .project }}<p>{{ . | markdownify }}</p>{{ end }}
+          {{ partial "person-papers.html" . }}
+          {{ with .since }}<p class="since">Joined {{ . }}</p>{{ end }}
+        </div>
+      </article>
+      {{ end }}
+      <a class="member member-join" href="{{ "students/" | relURL }}">
+        <span class="plus" aria-hidden="true">+</span>
+        <div>
+          <h3>Student projects</h3>
+          <p>For students in the Matubayasi Laboratory: example projects, a first-month checklist and what to read first.</p>
+        </div>
+      </a>
+    </div>
+
+    {{ with $people.alumni }}
+    <div class="alumni-block" id="alumni">
+      <h3 class="mini-title">Alumni</h3>
+      <ul class="alumni">
+        {{ range . }}
+        <li class="alum">
+          {{ partial "avatar.html" (dict "photo" .photo "name" .name "size" 52) }}
+          <div>
+            <p class="alum-name"><strong>{{ .name }}</strong>{{ with .name_ja }} <span class="name-ja" lang="ja">{{ . }}</span>{{ end }}</p>
+            <p class="pos">{{ .degree }}{{ with .year }}, {{ . }}{{ end }}</p>
+            {{ with .thesis }}<p class="alum-note">Thesis: <i>{{ . }}</i></p>{{ end }}
+            {{ with .note }}<p class="alum-note">{{ . | markdownify }}</p>{{ end }}
+            {{ partial "person-papers.html" . }}
+            {{ with .now }}<p class="alum-note">Now: {{ . | markdownify }}</p>{{ end }}
+          </div>
+        </li>
+        {{ end }}
+      </ul>
+    </div>
+    {{ end }}
+  </div>
+</section>
+
+{{ with $people.host }}
+<section class="section">
+  <div class="container">
+    <div class="host-card">
+      <div>
+        <p class="eyebrow">{{ .role }}</p>
+        <h2>{{ $g.host_lab }}</h2>
+        <p>Led by {{ .title }} {{ .name }}. {{ .text }}</p>
+      </div>
+      {{ with .url }}<a class="btn btn-ghost" href="{{ . }}" target="_blank" rel="noopener">Visit the lab {{ partial "icon.html" "arrow-up-right" }}</a>{{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+{{ end }}

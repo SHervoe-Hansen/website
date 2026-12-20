@@ -1,0 +1,32 @@
+{{ define "main" }}
+{{- $previewOnly := false }}
+{{- with .Params.image }}{{ $previewOnly = .preview_only | default false }}{{ end }}
+<article class="article">
+  <header class="article-header narrow">
+    <p class="eyebrow"><a href="{{ "post/" | relURL }}">Writing</a> · <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time> · {{ .ReadingTime }} min read</p>
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="article-subtitle">{{ . | markdownify }}</p>{{ end }}
+  </header>
+
+  {{ if not $previewOnly }}{{ with partial "featured.html" . }}
+    {{- $img := partial "img.html" (dict "res" . "max" 1600 "jpg" true) }}
+  <figure class="narrow hero-image">
+    <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" decoding="async">
+    {{ with $.Params.image }}{{ with .caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}{{ end }}
+  </figure>
+  {{ end }}{{ end }}
+
+  <div class="narrow">
+    <div class="prose">{{ .Content }}</div>
+    {{ with .Params.tags }}
+    <div class="tags">
+      {{ range . }}{{ with site.GetPage (printf "/tags/%s" (urlize .)) }}<a class="tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}{{ end }}
+    </div>
+    {{ end }}
+    <nav class="post-nav" aria-label="More writing">
+      {{ with .NextInSection }}<a class="prev" href="{{ .RelPermalink }}"><span class="eyebrow">Newer</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+      {{ with .PrevInSection }}<a class="next" href="{{ .RelPermalink }}"><span class="eyebrow">Older</span>{{ .Title }}</a>{{ end }}
+    </nav>
+  </div>
+</article>
+{{ end }}

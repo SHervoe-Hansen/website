@@ -1,0 +1,9 @@
+{{ define "main" }}
+{{- /* A plain page of text with the usual page header (eyebrow, heading, lede). Set `layout: prose`. */}}
+{{ partial "page-header.html" (dict "eyebrow" .Params.eyebrow "title" (.Params.heading | default .Title) "lede" .Params.lede) }}
+<section class="section-tight">
+  <div class="container">
+    <div class="prose">{{ .Content }}</div>
+  </div>
+</section>
+{{ end }}

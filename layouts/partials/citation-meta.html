@@ -1,0 +1,52 @@
+{{- /*
+  Highwire Press citation_* tags on publication pages, read by Google Scholar, Zotero and
+  other reference managers. Journal details come from the front matter and cite.bib.
+*/ -}}
+{{- $bib := partial "bib.html" . }}
+{{- $journal := .Params.publication | default "" | markdownify | plainify | strings.TrimPrefix "In " | htmlUnescape | strings.TrimSpace }}
+{{- $abbrev := .Params.publication_short | default "" | markdownify | plainify | strings.TrimPrefix "In " | htmlUnescape | strings.TrimSpace }}
+<meta name="citation_title" content="{{ .Title | markdownify | plainify | htmlUnescape }}">
+{{- range .Params.authors }}
+<meta name="citation_author" content="{{ if eq . "admin" }}{{ site.Params.author.name }}{{ else }}{{ strings.TrimSpace . }}{{ end }}">
+{{- end }}
+{{- /* Cite the year of the issue when it differs from the online date (papers online in November, printed in January). */}}
+{{- if and $bib.year (ne $bib.year (.Date.Format "2006")) }}
+<meta name="citation_publication_date" content="{{ $bib.year }}">
+<meta name="citation_online_date" content="{{ .Date.Format "2006/01/02" }}">
+{{- else }}
+<meta name="citation_publication_date" content="{{ .Date.Format "2006/01/02" }}">
+{{- end }}
+{{- with $journal }}
+<meta name="citation_journal_title" content="{{ . }}">
+{{- end }}
+{{- with $abbrev }}{{ if ne . $journal }}
+<meta name="citation_journal_abbrev" content="{{ . }}">
+{{- end }}{{ end }}
+{{- with $bib.volume }}
+<meta name="citation_volume" content="{{ . }}">
+{{- end }}
+{{- with $bib.number }}
+<meta name="citation_issue" content="{{ . }}">
+{{- end }}
+{{- with $bib.firstpage }}
+<meta name="citation_firstpage" content="{{ . }}">
+{{- end }}
+{{- with $bib.lastpage }}
+<meta name="citation_lastpage" content="{{ . }}">
+{{- end }}
+{{- with $bib.issn }}
+<meta name="citation_issn" content="{{ . }}">
+{{- end }}
+{{- with $bib.publisher }}
+<meta name="citation_publisher" content="{{ . }}">
+{{- end }}
+{{- with .Params.doi }}
+<meta name="citation_doi" content="{{ . }}">
+{{- end }}
+{{- $pdf := .Params.url_pdf | default "" }}
+{{- if not $pdf }}{{ with .Resources.GetMatch "*.pdf" }}{{ $pdf = .Permalink }}{{ end }}{{ end }}
+{{- with $pdf }}
+<meta name="citation_pdf_url" content="{{ . | absURL }}">
+{{- end }}
+<meta name="citation_abstract_html_url" content="{{ .Permalink }}">
+<meta name="citation_language" content="en">

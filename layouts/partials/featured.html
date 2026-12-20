@@ -1,0 +1,6 @@
+{{- /* Returns the page's featured.* image resource, or false. */ -}}
+{{- $img := false }}
+{{- with .Resources.GetMatch "featured.*" }}
+  {{- if in (slice "image/jpeg" "image/png" "image/gif" "image/webp") .MediaType.Type }}{{ $img = . }}{{ end }}
+{{- end }}
+{{- return $img }}

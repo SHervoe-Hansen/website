@@ -1,0 +1,17 @@
+{{- /*
+  Downscale large raster images, optionally converting to JPEG (good for photos and artwork).
+  Usage: partial "img.html" (dict "res" $resource "max" 1600 "jpg" true) -> resource
+*/ -}}
+{{- $r := .res }}
+{{- $max := .max | default 1600 }}
+{{- $out := $r }}
+{{- if in (slice "image/jpeg" "image/png") $r.MediaType.Type }}
+  {{- $w := $r.Width }}
+  {{- if gt $w $max }}{{ $w = $max }}{{ end }}
+  {{- if and .jpg (ne $r.MediaType.Type "image/jpeg") }}
+    {{- $out = $r.Resize (printf "%dx jpg q82" $w) }}
+  {{- else if gt $r.Width $max }}
+    {{- $out = $r.Resize (printf "%dx" $w) }}
+  {{- end }}
+{{- end }}
+{{- return $out }}

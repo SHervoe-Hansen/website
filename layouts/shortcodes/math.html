@@ -1,0 +1,2 @@
+{{- /* Protects LaTeX from Markdown processing; KaTeX renders it in the browser. */ -}}
+{{- .Inner | htmlEscape | safeHTML -}}

@@ -1,0 +1,79 @@
+{{- /*
+  Structured data (schema.org): the person on the home page, ScholarlyArticle on publication
+  pages and SoftwareSourceCode on the software page.
+*/ -}}
+{{- $g := site.Params.group }}
+{{- $same := slice }}
+{{- range site.Params.social }}{{ if not (hasPrefix .url "mailto:") }}{{ $same = $same | append .url }}{{ end }}{{ end }}
+{{- $me := dict "@type" "Person" "name" site.Params.author.name "url" site.BaseURL "sameAs" $same }}
+{{- $data := false }}
+
+{{- if .IsHome }}
+  {{- $data = merge $me (dict
+    "@context" "https://schema.org"
+    "jobTitle" site.Params.author.position
+    "email" (printf "mailto:%s" site.Params.author.email)
+    "affiliation" (dict "@type" "CollegeOrUniversity" "name" $g.university "url" $g.university_url)
+    "worksFor" (dict "@type" "ResearchOrganization" "name" (printf "%s, %s" $g.name $g.host_lab) "url" site.BaseURL)
+  ) }}
+
+{{- else if and .IsPage (eq .Section "publication") }}
+  {{- $bib := partial "bib.html" . }}
+  {{- $authors := slice }}
+  {{- range .Params.authors }}
+    {{- if eq . "admin" }}{{ $authors = $authors | append $me }}{{ else }}{{ $authors = $authors | append (dict "@type" "Person" "name" (strings.TrimSpace .)) }}{{ end }}
+  {{- end }}
+  {{- $article := dict
+    "@context" "https://schema.org"
+    "@type" "ScholarlyArticle"
+    "headline" (.Title | markdownify | plainify | htmlUnescape)
+    "name" (.Title | markdownify | plainify | htmlUnescape)
+    "author" $authors
+    "datePublished" (.Date.Format "2006-01-02")
+    "url" .Permalink
+    "inLanguage" "en"
+  }}
+  {{- with .Params.abstract }}{{ $article = merge $article (dict "abstract" (. | markdownify | plainify | htmlUnescape | strings.TrimSpace)) }}{{ end }}
+  {{- with .Params.doi }}
+    {{- $article = merge $article (dict "sameAs" (printf "https://doi.org/%s" .) "identifier" (dict "@type" "PropertyValue" "propertyID" "DOI" "value" .)) }}
+  {{- end }}
+  {{- with .Params.publication }}
+    {{- $journal := dict "@type" "Periodical" "name" (. | markdownify | plainify | strings.TrimPrefix "In " | htmlUnescape | strings.TrimSpace) }}
+    {{- with $bib.issn }}{{ $journal = merge $journal (dict "issn" .) }}{{ end }}
+    {{- with $bib.publisher }}{{ $journal = merge $journal (dict "publisher" (dict "@type" "Organization" "name" .)) }}{{ end }}
+    {{- $article = merge $article (dict "isPartOf" $journal) }}
+  {{- end }}
+  {{- with $bib.firstpage }}{{ $article = merge $article (dict "pageStart" .) }}{{ end }}
+  {{- with $bib.lastpage }}{{ $article = merge $article (dict "pageEnd" .) }}{{ end }}
+  {{- with .Params.tags }}{{ $article = merge $article (dict "keywords" (delimit . ", ")) }}{{ end }}
+  {{- with partial "featured.html" . }}{{ $article = merge $article (dict "image" (.Fill "1200x630 Center jpg q82").Permalink) }}{{ end }}
+  {{- $data = $article }}
+
+{{- else if and (eq .Kind "section") (eq .Section "software") }}
+  {{- $items := slice }}
+  {{- range site.Data.software }}
+    {{- $sw := dict "@type" "SoftwareSourceCode" "name" .name "url" (printf "%s#%s" $.Permalink (.name | urlize)) }}
+    {{- with .tagline }}{{ $sw = merge $sw (dict "alternateName" .) }}{{ end }}
+    {{- with .summary }}{{ $sw = merge $sw (dict "description" (. | markdownify | plainify | htmlUnescape | strings.TrimSpace)) }}{{ end }}
+    {{- with .language }}{{ $sw = merge $sw (dict "programmingLanguage" .) }}{{ end }}
+    {{- with .version }}{{ $sw = merge $sw (dict "version" .) }}{{ end }}
+    {{- with .license_url }}{{ $sw = merge $sw (dict "license" .) }}{{ end }}
+    {{- if and .public .repo_url }}{{ $sw = merge $sw (dict "codeRepository" .repo_url) }}{{ end }}
+    {{- with .cite }}{{ with .doi }}{{ $sw = merge $sw (dict "identifier" (printf "https://doi.org/%s" .)) }}{{ end }}{{ end }}
+    {{- $people := slice }}
+    {{- range .authors | default (slice site.Params.author.name) }}
+      {{- if eq . site.Params.author.name }}{{ $people = $people | append $me }}{{ else }}{{ $people = $people | append (dict "@type" "Person" "name" .) }}{{ end }}
+    {{- end }}
+    {{- $sw = merge $sw (dict "author" $people) }}
+    {{- with .contributors }}
+      {{- $c := slice }}{{ range . }}{{ $c = $c | append (dict "@type" "Person" "name" .name) }}{{ end }}
+      {{- $sw = merge $sw (dict "contributor" $c) }}
+    {{- end }}
+    {{- $items = $items | append $sw }}
+  {{- end }}
+  {{- $data = dict "@context" "https://schema.org" "@graph" $items }}
+{{- end }}
+
+{{- with $data }}
+<script type="application/ld+json">{{ . | jsonify | safeJS }}</script>
+{{- end }}

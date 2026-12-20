@@ -1,0 +1,23 @@
+{{- /*
+  Reads the fields of the page's cite.bib into a dict (keys in lower case).
+  Only simple one-line fields are read: title, journal, volume, number, pages, year, month, issn,
+  publisher, doi. Page ranges are split into firstpage and lastpage.
+  Usage: $bib := partial "bib.html" .
+*/ -}}
+{{- $out := dict }}
+{{- with .Resources.GetMatch "cite.bib" }}
+  {{- $src := .Content }}
+  {{- range $f := slice "title" "journal" "volume" "number" "pages" "year" "month" "issn" "publisher" "doi" }}
+    {{- with findRESubmatch (printf `(?im)^\s*%s\s*=\s*(?:\{(.*)\}|"(.*)"|([0-9A-Za-z]+))\s*,?\s*$` $f) $src 1 }}
+      {{- $m := index . 0 }}
+      {{- $v := or (index $m 1) (index $m 2) (index $m 3) | strings.TrimSpace }}
+      {{- with $v }}{{ $out = merge $out (dict $f .) }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- with $out.pages }}
+    {{- $p := split (replaceRE `\s*(?:–|—|--|-)\s*` "|" .) "|" }}
+    {{- $out = merge $out (dict "firstpage" (index $p 0)) }}
+    {{- if gt (len $p) 1 }}{{ $out = merge $out (dict "lastpage" (index $p 1)) }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- return $out }}

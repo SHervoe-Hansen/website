@@ -1,0 +1,25 @@
+{{- $info := partial "event-info.html" . }}
+<div class="pub-links">
+  {{- with .Params.url_pdf }}
+    {{- /* A file name instead of a URL points at a file in the event's own folder. */}}
+    {{- $href := . }}
+    {{- if not (hasPrefix . "http") }}{{ with $.Resources.GetMatch . }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
+  <a class="pill" href="{{ $href }}" target="_blank" rel="noopener">{{ partial "icon.html" "file" }}{{ if strings.Contains $info.kind "oster" }}Poster{{ else }}PDF{{ end }}</a>
+  {{- end }}
+  {{- with .Params.url_slides }}
+  {{- $ext := lower (path.Ext .) }}
+  <a class="pill" href="{{ . }}"{{ if in (slice ".pptx" ".ppt" ".key") $ext }} download{{ else }} target="_blank" rel="noopener"{{ end }}>{{ partial "icon.html" "slides" }}Slides{{ if in (slice ".pptx" ".ppt" ".key") $ext }} ({{ strings.TrimPrefix "." $ext | upper }}){{ end }}</a>
+  {{- end }}
+  {{- with .Params.slides }}{{ if eq (printf "%T" .) "string" }}{{ with site.GetPage (printf "/slides/%s" .) }}
+  <a class="pill" href="{{ .RelPermalink }}">{{ partial "icon.html" "slides" }}Slides</a>
+  {{- end }}{{ end }}{{ end }}
+  {{- with .Params.url_video }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "video" }}Video</a>
+  {{- end }}
+  {{- with .Params.url_code }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "code" }}Code</a>
+  {{- end }}
+  {{- with .Params.event_url }}
+  <a class="pill" href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" "globe" }}Event site</a>
+  {{- end }}
+</div>
