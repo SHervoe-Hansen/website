@@ -69,6 +69,9 @@ def hero():
     pk = ph[k]
     ax = X(pk)
     ay_top = Y(nf[k]); ay_bot = Y(nn[k])
+    # The Delta<N_H> label sits just above the upper arrowhead and starts at the arrow. Both
+    # curves fall away to the right there, so that corner is clear; beside the arrow, or to its
+    # left, the label would cross the fibril or the monomer curve.
 
     # replica points (pH 2..8)
     reps = np.arange(2, 9)
@@ -115,7 +118,7 @@ def hero():
   <line class="fig-axis" x1="{X0}" x2="{X0}" y1="{Y0 - 6}" y2="{Y1}"/>
   {ticks}
   <text class="fig-label fig-label-strong" x="{X1}" y="{Y1 + 48}" text-anchor="end">pH</text>
-  <text class="fig-label fig-label-strong" x="{X0 - 6}" y="{Y0 - 14}">⟨N<tspan class="fig-sub" dy="4">H</tspan><tspan dy="-4">⟩</tspan></text>
+  <text class="fig-label fig-label-strong" x="{X0 - 6}" y="{Y0 - 20}">⟨N<tspan class="fig-sub" dy="4">H</tspan><tspan dy="-4">⟩</tspan></text>
   <path class="fig-area" d="{area}" fill="url(#hero-grad)"/>
   <path class="fig-line-muted" d="{native_path}"/>
   <path class="fig-line fig-draw" d="{fibril_path}" stroke="url(#hero-grad)" pathLength="1"/>
@@ -124,7 +127,7 @@ def hero():
   <line class="fig-arrow" x1="{fmt(ax)}" x2="{fmt(ax)}" y1="{fmt(ay_top + 7)}" y2="{fmt(ay_bot - 7)}"/>
   <path class="fig-arrowhead" d="M{fmt(ax - 4)} {fmt(ay_top + 9)} L{fmt(ax)} {fmt(ay_top + 3)} L{fmt(ax + 4)} {fmt(ay_top + 9)}"/>
   <path class="fig-arrowhead" d="M{fmt(ax - 4)} {fmt(ay_bot - 9)} L{fmt(ax)} {fmt(ay_bot - 3)} L{fmt(ax + 4)} {fmt(ay_bot - 9)}"/>
-  <text class="fig-label fig-label-accent" x="{fmt(ax + 10)}" y="{fmt((ay_top + ay_bot) / 2 + 4)}">Δ⟨N<tspan class="fig-sub" dy="4">H</tspan><tspan dy="-4">⟩</tspan></text>
+  <text class="fig-label fig-label-accent" x="{fmt(ax + 3)}" y="{fmt(ay_top - 18)}">Δ⟨N<tspan class="fig-sub" dy="4">H</tspan><tspan dy="-4">⟩</tspan></text>
   <text class="fig-label fig-label-accent" x="{fmt(lf_x)}" y="{fmt(lf_y)}">fibril</text>
   <text class="fig-label" x="{fmt(ln_x)}" y="{fmt(ln_y)}" text-anchor="end">monomer</text>
 </svg>'''
