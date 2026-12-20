@@ -62,8 +62,8 @@ $$
 
 <!-- The portraits used to be hotlinked from three other sites. One had already stopped loading
      and the rest would have followed, so they are drawn here instead: the deck now works offline.
-     To use real photos, put them in this folder and swap a <span class="initials">XX</span> for
-     <img width="200" src="photo.jpg">. -->
+     To use real photos, put the image files in this folder and replace each initials span with
+     an img tag pointing at them, 200 px wide, as the other slides do. -->
 <style>
     .image-wrapper{
         display: inline-block;
