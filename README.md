@@ -75,17 +75,21 @@ Add anything else (new members, grants, awards) to `data/news.yaml`.
 ## Checks
 
 `.github/workflows/site-checks.yml` builds the site on every push and runs the checks below.
-Once a week it also compares the publications with Crossref and looks for broken external
-links. GitHub e-mails you when a run fails. To run the checks yourself:
+Once a week it also compares the publications with Crossref, looks in Crossref for new
+publications of yours, and looks for broken external links. GitHub e-mails you when a run
+fails. To run the checks yourself:
 
 ```bash
 hugo --gc --minify -d public && python3 tools/check_site.py public   # links, redirects, abstracts
 python3 tools/check_pubs.py                                          # publications against Crossref
+python3 tools/find_new_pubs.py                                       # new publications in Crossref
 ```
 
 `check_pubs.py` reports, for example, a wrong journal or author, or a paper that has been given
 its volume and pages since it went online. Set `CROSSREF_MAILTO` to your address to use
-Crossref's faster pool. The scripts need only Python 3.
+Crossref's faster pool. `find_new_pubs.py` lists works in Crossref that carry your ORCID iD or
+your name and are not on the site yet: add one with `new_pub.py`, or add its DOI to
+`tools/ignored_dois.txt` to leave it off the site. The scripts need only Python 3.
 
 ## The fibril explorer
 

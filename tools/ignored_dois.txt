@@ -1,0 +1,3 @@
+# DOIs that tools/find_new_pubs.py should not report as new: papers you have decided to leave
+# off the site, corrections, covers you have written a post about, and so on.
+# One DOI per line; anything after # is a note.

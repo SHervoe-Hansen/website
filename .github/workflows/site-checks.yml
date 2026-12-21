@@ -1,5 +1,6 @@
 # Builds the site and checks it on every push. Once a week (and on demand from the Actions tab)
-# it also compares the publications with Crossref and checks the external links.
+# it also compares the publications with Crossref, looks in Crossref for new ones, and checks
+# the external links.
 # GitHub e-mails the repository owner when a run fails.
 name: Site checks
 
@@ -59,3 +60,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compare the publications with Crossref
         run: python3 tools/check_pubs.py
+      - name: Look for new publications in Crossref
+        if: ${{ !cancelled() }}
+        run: python3 tools/find_new_pubs.py
