@@ -10,7 +10,9 @@
       {{ range .Pages.ByDate.Reverse }}
       <li>
         <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
-        <span class="muted">{{ with index $labels .Section }}{{ . }} · {{ end }}{{ .Date.Format "Jan 2006" }}</span>
+        {{- $label := index $labels .Section }}
+        {{- if and (eq .Section "publication") (partial "is-preprint.html" .) }}{{ $label = "Preprint" }}{{ end }}
+        <span class="muted">{{ with $label }}{{ . }} · {{ end }}{{ .Date.Format "Jan 2006" }}</span>
       </li>
       {{ end }}
     </ul>

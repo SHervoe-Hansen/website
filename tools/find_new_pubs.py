@@ -1,22 +1,31 @@
 #!/usr/bin/env python3
-"""Look in Crossref for publications of yours that are not on the site yet.
+"""Look in Crossref for publications of yours that are not on the site yet, and for preprints on
+the site that have come out in a journal.
 
-    python3 tools/find_new_pubs.py              # exit code 1 if something new turns up
+    python3 tools/find_new_pubs.py              # exit code 1 if there is something to do
     python3 tools/find_new_pubs.py --verbose    # also list what was found and skipped
 
 Crossref is searched twice: for works that carry your ORCID iD, and for works from the last
 year with your family name among the authors, which catches papers whose publisher did not
 record the iD. Both are read from config/_default/params.yaml.
 
-The weekly run in .github/workflows/site-checks.yml fails when something new turns up, so GitHub
-e-mails you. Add a paper with tools/new_pub.py. To leave something off the site (a correction,
-a cover you have written a post about, an old paper), add its DOI to tools/ignored_dois.txt.
-A preprint is skipped by itself when Crossref links it to a paper on the site or in the
-results, or when it has the same title as one, and only the latest version of a preprint is
-reported. Ignoring one version of a preprint ignores them all.
+The weekly run in .github/workflows/site-checks.yml fails when there is something to do, so
+GitHub e-mails you:
+
+  * A new paper or preprint: add it with tools/new_pub.py.
+  * A preprint on the site whose journal version (or a newer version) is out: bring its page
+    up to date with tools/new_pub.py --update, which keeps its tags, themes, links and images.
+    The journal version is recognised when Crossref links the two or they have the same title;
+    a new paper with a similar title is pointed out as a possible journal version.
+
+To leave something off the site (a correction, a cover you have written a post about, an old
+paper), add its DOI to tools/ignored_dois.txt. Ignoring one version of a preprint ignores them
+all, and only the latest version of a preprint is reported. A preprint is skipped when Crossref
+links it to a paper on the site or in the results, or when it has the same title as one.
 """
 import argparse
 import datetime
+import difflib
 import html
 import json
 import os
@@ -26,12 +35,12 @@ import urllib.error
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_pubs import yaml_value  # noqa: E402
+from check_pubs import yaml_list, yaml_value  # noqa: E402
 from new_pub import site_author  # noqa: E402
-from sitelib import PUB_DIR, ROOT, date_parts, fetch, fold, front_matter, plain  # noqa: E402
+from sitelib import IGNORE_FILE, PUB_DIR, date_parts, doi_base, fetch, fold, front_matter, plain  # noqa: E402
 
-IGNORE_FILE = os.path.join(ROOT, 'tools', 'ignored_dois.txt')
 NAME_SEARCH_DAYS = 365
+SIMILAR_TITLE = 0.75   # how alike a new paper's title must be to a preprint's to be pointed out
 # Crossref types that can be publications. Peer reviews, supplementary files ('component'),
 # datasets and journal issues are left out.
 KINDS = {'journal-article': 'journal article', 'proceedings-article': 'conference paper',
@@ -49,22 +58,17 @@ def search(**params):
 
 
 def site_publications():
-    """DOI -> folder and title (as plain text) -> folder, for the publications on the site."""
-    dois, titles = {}, {}
+    """DOI (lower case) -> folder, title as plain text and whether it is a preprint."""
+    pubs = {}
     for name in sorted(os.listdir(PUB_DIR)):
         path = os.path.join(PUB_DIR, name, 'index.md')
         if os.path.exists(path):
             fm = front_matter(path)[0]
             if yaml_value(fm, 'doi'):
-                dois[yaml_value(fm, 'doi').lower()] = name
-            if yaml_value(fm, 'title'):
-                titles[plain(yaml_value(fm, 'title'))] = name
-    return dois, titles
-
-
-def base(doi):
-    """The DOI without a version ending such as ChemRxiv's /v2."""
-    return re.sub(r'/v\d+$', '', doi)
+                pubs[yaml_value(fm, 'doi').lower()] = {
+                    'folder': name, 'title': plain(yaml_value(fm, 'title')),
+                    'preprint': '3' in yaml_list(fm, 'publication_types')}
+    return pubs
 
 
 def version(doi):
@@ -95,6 +99,11 @@ def by_me(rec, families, initial):
             if not given or given[0].upper() == initial:
                 return True
     return False
+
+
+def relations(rec, kind):
+    """The DOIs a Crossref record links to, e.g. kind 'is-preprint-of' or 'has-preprint'."""
+    return [r.get('id', '').lower() for r in (rec.get('relation') or {}).get(kind, [])]
 
 
 def describe(rec):
@@ -131,33 +140,51 @@ def main():
     extra = {doi: r for doi, r in named.items() if doi not in works}
     works.update(extra)
 
-    on_site, site_titles = site_publications()
-    site_bases = {base(doi): folder for doi, folder in on_site.items()}
-    ignored = {base(doi) for doi in ignored_dois()}
+    site = site_publications()
+    site_bases = {doi_base(doi): p['folder'] for doi, p in site.items()}
+    site_titles = {p['title']: p['folder'] for p in site.values()}
+    site_preprints = {p['title']: p['folder'] for p in site.values() if p['preprint']}
+    ignored = {doi_base(doi) for doi in ignored_dois()}
     latest = {}
     for doi in works:
-        if version(doi) >= version(latest.get(base(doi), '')):
-            latest[base(doi)] = doi
-    paper_titles = {plain(describe(r)[0]): doi for doi, r in works.items() if r.get('type') != 'posted-content'}
+        if version(doi) >= version(latest.get(doi_base(doi), '')):
+            latest[doi_base(doi)] = doi
+    papers = {doi: r for doi, r in works.items() if r.get('type') != 'posted-content'}
+    paper_titles = {plain(describe(r)[0]): doi for doi, r in papers.items()}
+
+    # Preprints on the site whose journal version, or a newer version, is out
+    updates = {}   # DOI to update to -> (folder, DOI on the site, what it is)
+    for doi, p in site.items():
+        if not p['preprint']:
+            continue
+        journal = relations(works.get(doi, {}), 'is-preprint-of')
+        journal += [d for d, r in papers.items() if plain(describe(r)[0]) == p['title']
+                    or any(doi_base(h) == doi_base(doi) for h in relations(r, 'has-preprint'))]
+        if journal:
+            updates[journal[0]] = (p['folder'], doi, 'journal version')
+        elif latest.get(doi_base(doi), doi) != doi:
+            updates[latest[doi_base(doi)]] = (p['folder'], doi, 'newer version')
 
     new, skipped = [], []
     for doi, rec in works.items():
         title = plain(describe(rec)[0])
-        linked = [r.get('id', '').lower() for r in (rec.get('relation') or {}).get('is-preprint-of', [])]
-        linked = [p for p in linked if base(p) in site_bases or p in works]
-        if base(doi) in site_bases:
-            reason = f'on the site: content/publication/{site_bases[base(doi)]}/'
-        elif base(doi) in ignored:
+        linked = [p for p in relations(rec, 'is-preprint-of') if doi_base(p) in site_bases or p in works]
+        preprint = rec.get('type') == 'posted-content'
+        if doi in updates:
+            reason = f'{updates[doi][2]} of content/publication/{updates[doi][0]}/ (reported)'
+        elif doi_base(doi) in site_bases:
+            reason = f'on the site: content/publication/{site_bases[doi_base(doi)]}/'
+        elif doi_base(doi) in ignored:
             reason = 'in tools/ignored_dois.txt'
         elif rec.get('type') not in KINDS:
             reason = f"not a publication ({rec.get('type')})"
-        elif latest[base(doi)] != doi:
-            reason = f'earlier version of {latest[base(doi)]}'
-        elif rec.get('type') == 'posted-content' and linked:
+        elif latest[doi_base(doi)] != doi:
+            reason = f'earlier version of {latest[doi_base(doi)]}'
+        elif preprint and linked:
             reason = f'preprint of {linked[0]}'
-        elif rec.get('type') == 'posted-content' and title in site_titles:
+        elif preprint and title in site_titles:
             reason = f'preprint of content/publication/{site_titles[title]}/ (same title)'
-        elif rec.get('type') == 'posted-content' and title in paper_titles:
+        elif preprint and title in paper_titles:
             reason = f'preprint of {paper_titles[title]} (same title)'
         else:
             new.append((doi, *describe(rec)))
@@ -167,21 +194,39 @@ def main():
     if args.verbose:
         for doi, reason in sorted(skipped, key=lambda s: s[1]):
             print(f'  {doi:45} {reason}')
-        for doi, folder in on_site.items():
+        for doi, p in site.items():
             if doi not in works:
-                print(f'  {doi:45} not found by the search: content/publication/{folder}/')
+                print(f"  {doi:45} not found by the search: content/publication/{p['folder']}/")
         print()
 
-    found = sum(1 for doi in on_site if doi in works)
+    found = sum(1 for doi in site if doi in works)
     summary = (f'Crossref: {len(with_orcid)} works with your ORCID iD, and {len(named)} from the last year '
                f'with your name ({len(extra)} of them without the iD).\n'
-               f'The search found {found} of the {len(on_site)} publications on the site.')
-    if not new:
-        print('No new publications.\n' + summary)
+               f'The search found {found} of the {len(site)} publications on the site.')
+    if not new and not updates:
+        print('No new publications, and no preprints to update.\n' + summary)
         return
 
+    md = []   # lines for the summary of the GitHub run
+    if updates:
+        print(f'Preprints on the site to bring up to date ({len(updates)}):\n')
+    for target, (folder, old, what) in updates.items():
+        title, _, journal, date = describe(works[target]) if target in works else ('', '', '', '')
+        if what == 'journal version' and doi_base(target) in site_bases:
+            advice = (f'the journal version is on the site already, as content/publication/'
+                      f'{site_bases[doi_base(target)]}/: remove this page and add {old} to tools/ignored_dois.txt')
+        else:
+            advice = f'python3 tools/new_pub.py {target} --update {folder}'
+        print(f'  content/publication/{folder}/  ({old})\n      {what}: {target}')
+        if title:
+            print(f'      {date}  {title}' + (f'  ({journal})' if journal else ''))
+        print(f'      {advice}\n')
+        md.append(f'- `content/publication/{folder}/`: {what} [{target}](https://doi.org/{target}) · '
+                  + (f'`{advice}`' if advice.startswith('python3') else advice))
+
     new.sort(key=lambda n: n[4], reverse=True)
-    print(f'New in Crossref and not on the site ({len(new)}):\n')
+    if new:
+        print(f'New in Crossref and not on the site ({len(new)}):\n')
     for doi, title, kind, journal, date in new:
         print(f'  {date}  {doi}  ({kind})\n              {title}')
         if journal:
@@ -189,18 +234,24 @@ def main():
         if 'cover' in kind:
             print('              a cover: write a post about it in content/post/, like the other covers')
         elif 'correction' not in kind:
+            ratios = {f: difflib.SequenceMatcher(None, t, plain(title)).ratio() for t, f in site_preprints.items()}
+            folder = max(ratios, key=ratios.get) if ratios and 'preprint' not in kind else None
+            if folder and ratios[folder] >= SIMILAR_TITLE:
+                print(f'              this may be the journal version of content/publication/{folder}/; if so:\n'
+                      f'              python3 tools/new_pub.py {doi} --update {folder}\n'
+                      f'              and if not:')
             print(f'              python3 tools/new_pub.py {doi}')
         print()
-    print('Add a publication with the command shown, or add its DOI to tools/ignored_dois.txt to leave it\n'
-          'off the site.\n\n' + summary)
+        md.append(f'- {date} · [{title}](https://doi.org/{doi}) · {kind}' + (f' in *{journal}*' if journal else ''))
+    if new:
+        print('Add a publication with the command shown, or add its DOI to tools/ignored_dois.txt to leave it\n'
+              'off the site.\n')
+    print(summary)
 
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
-            f.write('### New publications in Crossref\n\n')
-            for doi, title, kind, journal, date in new:
-                f.write(f'- {date} · [{title}](https://doi.org/{doi}) · {kind}' + (f' in *{journal}*' if journal else '') + '\n')
-            f.write('\nAdd a publication with `python3 tools/new_pub.py <DOI>`, or add its DOI to '
-                    '`tools/ignored_dois.txt` to leave it off the site.\n')
+            f.write('### Publications to add or update\n\n' + '\n'.join(md) + '\n\nThe log of this step has the '
+                    'commands. To leave something off the site, add its DOI to `tools/ignored_dois.txt`.\n')
     sys.exit(1)
 
 

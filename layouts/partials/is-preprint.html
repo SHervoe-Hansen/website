@@ -1,0 +1,3 @@
+{{- /* Whether a publication page is a preprint (publication_types 3). Usage: partial "is-preprint.html" . */ -}}
+{{- $types := .Params.publication_types | default slice }}
+{{- return or (in $types "3") (in $types 3) }}

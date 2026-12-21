@@ -11,6 +11,8 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB_DIR = os.path.join(ROOT, 'content', 'publication')
+# DOIs that find_new_pubs.py does not report (see the file)
+IGNORE_FILE = os.path.join(ROOT, 'tools', 'ignored_dois.txt')
 
 # Crossref asks automated clients to identify themselves. Set CROSSREF_MAILTO to your address
 # to be served from its faster "polite" pool.
@@ -38,6 +40,11 @@ def crossref(doi):
     """The Crossref record of a DOI (the 'message' part)."""
     url = 'https://api.crossref.org/works/' + urllib.parse.quote(doi, safe='/()')
     return json.loads(fetch(url))['message']
+
+
+def doi_base(doi):
+    """The DOI without a version ending such as ChemRxiv's /v2."""
+    return re.sub(r'/v\d+$', '', doi)
 
 
 def doi_bibtex(doi):

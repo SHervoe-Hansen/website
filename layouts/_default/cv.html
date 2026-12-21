@@ -9,7 +9,10 @@
 {{- $people := hugo.Data.people }}
 {{- $orcid := "" }}
 {{- range $p.social }}{{ if eq .label "ORCID" }}{{ $orcid = .url }}{{ end }}{{ end }}
-{{- $pubs := (where site.RegularPages "Section" "publication").ByDate.Reverse }}
+{{- $pubs := slice }}{{ $preprints := slice }}
+{{- range (where site.RegularPages "Section" "publication").ByDate.Reverse }}
+  {{- if partial "is-preprint.html" . }}{{ $preprints = $preprints | append . }}{{ else }}{{ $pubs = $pubs | append . }}{{ end }}
+{{- end }}
 {{- $talks := (where site.RegularPages "Section" "event").ByDate.Reverse }}
 {{- $students := partialCached "students.html" . "students" }}
 <article class="cv">
@@ -89,6 +92,23 @@
           <span class="article-authors">{{ partial "authors.html" (dict "page" . "full" true) }}</span>.
           <a class="cv-pub-title" href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>.
           {{ $journal | markdownify }}{{ with $bib.volume }} <b>{{ . }}</b>{{ end }}{{ with $bib.pages }}, {{ replace . "--" "–" }}{{ end }} ({{ $year }}){{ if not $bib.volume }}, published online {{ .Date.Format "2 January 2006" }}{{ end }}.
+          {{ with .Params.doi }}<a class="cv-doi" href="https://doi.org/{{ . }}">doi:{{ . }}</a>{{ end }}
+        </li>
+        {{ end }}
+      </ol>
+    </section>
+    {{ end }}
+
+    {{ with $preprints }}
+    <section class="cv-section" id="preprints">
+      <h2>Preprints <span lang="ja">プレプリント</span> <span class="cv-count">{{ len . }}</span></h2>
+      <ol class="cv-pubs" reversed>
+        {{ range . }}
+        {{- $server := .Params.publication_short | default .Params.publication | default "" | strings.TrimPrefix "In " }}
+        <li>
+          <span class="article-authors">{{ partial "authors.html" (dict "page" . "full" true) }}</span>.
+          <a class="cv-pub-title" href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>.
+          {{ with $server }}{{ . | markdownify }}, {{ end }}posted {{ .Date.Format "2 January 2006" }}.
           {{ with .Params.doi }}<a class="cv-doi" href="https://doi.org/{{ . }}">doi:{{ . }}</a>{{ end }}
         </li>
         {{ end }}
