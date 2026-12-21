@@ -38,13 +38,16 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: lycheeverse/lychee-action@v2
         with:
-          # DOIs are checked against Crossref below; publishers, LinkedIn and Google Scholar
-          # turn automated visitors away, which would show up as broken links.
+          # DOIs are checked against Crossref below; publishers, LinkedIn, Google Scholar,
+          # Google Maps and Binder turn automated visitors away, which would show up as broken links.
+          # --root-dir lets lychee resolve the site's root-relative links (/research/ and so on).
           args: >-
             --no-progress --max-concurrency 4 --timeout 30 --max-retries 2
+            --root-dir ${{ github.workspace }}/public
             --accept '200..=299,429'
             --exclude '^https://doi\.org/' --exclude 'pubs\.acs\.org' --exclude 'pubs\.rsc\.org'
             --exclude 'linkedin\.com' --exclude 'scholar\.google' --exclude 'fonts\.(googleapis|gstatic)\.com'
+            --exclude 'google\.com/maps' --exclude 'mybinder\.org'
             --exclude '^https://hervoe\.dk/'
             'public/**/*.html'
           fail: true
