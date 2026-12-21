@@ -2,7 +2,8 @@
 {{- $count := . | default 6 }}
 {{- $items := slice }}
 {{- range where site.RegularPages "Section" "publication" }}
-  {{- $items = $items | append (dict "ts" .Date.Unix "date" .Date "kind" "Paper" "title" .Title "url" .RelPermalink "meta" (partial "venue.html" .)) }}
+  {{- $kind := cond (partial "is-preprint.html" .) "Preprint" "Paper" }}
+  {{- $items = $items | append (dict "ts" .Date.Unix "date" .Date "kind" $kind "title" .Title "url" .RelPermalink "meta" (partial "venue.html" .)) }}
 {{- end }}
 {{- range where site.RegularPages "Section" "event" }}
   {{- $info := partial "event-info.html" . }}

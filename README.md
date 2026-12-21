@@ -53,6 +53,16 @@ related-paper lists on the Research page. Your own name is `admin` in `authors`,
 highlighted; students listed in `data/people.yaml` get a † automatically. Without the script,
 `hugo new content publication/<name>` starts from a template.
 
+**Preprints** are added the same way, with their DOI (ChemRxiv, bioRxiv, ...). They are
+labelled as preprints across the site and listed in their own section of the CV, apart from
+the peer-reviewed articles. When one comes out in a journal, the weekly check (see Checks)
+says so; bring the page up to date with the journal DOI, which keeps its tags, themes, links
+and images:
+
+```bash
+python3 tools/new_pub.py <journal DOI> --update <folder>
+```
+
 **Add a talk or poster.** Run `hugo new content event/<name>` (or copy a folder in
 `content/event/`). Give it a short link with `short: <code>` and run `python3 tools/make_qr.py`
 for a QR code to put on the poster; both are listed on `/kit/`. Talks that have ended move from
@@ -75,17 +85,23 @@ Add anything else (new members, grants, awards) to `data/news.yaml`.
 ## Checks
 
 `.github/workflows/site-checks.yml` builds the site on every push and runs the checks below.
-Once a week it also compares the publications with Crossref and looks for broken external
-links. GitHub e-mails you when a run fails. To run the checks yourself:
+Once a week it also compares the publications with Crossref, looks in Crossref for new
+publications of yours, and looks for broken external links. GitHub e-mails you when a run
+fails. To run the checks yourself:
 
 ```bash
 hugo --gc --minify -d public && python3 tools/check_site.py public   # links, redirects, abstracts
 python3 tools/check_pubs.py                                          # publications against Crossref
+python3 tools/find_new_pubs.py                                       # new publications in Crossref
 ```
 
 `check_pubs.py` reports, for example, a wrong journal or author, or a paper that has been given
 its volume and pages since it went online. Set `CROSSREF_MAILTO` to your address to use
-Crossref's faster pool. The scripts need only Python 3.
+Crossref's faster pool. `find_new_pubs.py` lists works in Crossref that carry your ORCID iD or
+your name and are not on the site yet: add one with `new_pub.py`, or add its DOI to
+`tools/ignored_dois.txt` to leave it off the site. It also reports preprints on the site that
+have come out in a journal or have a newer version, with the `new_pub.py --update` command to
+run. The scripts need only Python 3.
 
 ## The fibril explorer
 

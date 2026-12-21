@@ -11,7 +11,7 @@
     <h1 class="pub-h1">{{ .Title | markdownify }}</h1>
     <p class="article-authors">{{ partial "authors.html" (dict "page" . "full" true) }}</p>
     {{ if or $legend $hasStudent }}<p class="author-legend">{{ if $hasStudent }}<span class="student-mark">†</span> Supervised student{{ end }}{{ if and $hasStudent $legend }} · {{ end }}{{ with $legend }}<span class="author-note">*</span> {{ delimit . "; " }}{{ end }}</p>{{ end }}
-    <p class="meta-line">{{ with .Params.publication }}{{ strings.TrimPrefix "In " . | markdownify }} · {{ end }}{{ .Date.Format "2 January 2006" }}</p>
+    <p class="meta-line">{{ with .Params.publication }}{{ strings.TrimPrefix "In " . | markdownify }}{{ if partial "is-preprint.html" $ }} preprint, not yet peer reviewed{{ end }} · {{ end }}{{ .Date.Format "2 January 2006" }}</p>
     <div class="actions">{{ partial "pub-links.html" (dict "page" . "compact" false) }}</div>
   </header>
 

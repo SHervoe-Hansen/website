@@ -1,4 +1,5 @@
-{{- /* Journal name (short form, without the leading "In ") and year. */ -}}
+{{- /* Journal name (short form, without the leading "In ") and year; "ChemRxiv preprint" for a preprint. */ -}}
 {{- $v := .Params.publication_short | default .Params.publication | default "" }}
 {{- $v = strings.TrimPrefix "In " $v }}
+{{- if partial "is-preprint.html" . }}{{ $v = cond (ne $v "") (printf "%s preprint" $v) "Preprint" }}{{ end }}
 {{- $v | markdownify }}{{ with .Date }}{{ if $v }} · {{ end }}{{ .Format "2006" }}{{ end }}

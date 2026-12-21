@@ -1,5 +1,6 @@
 # Builds the site and checks it on every push. Once a week (and on demand from the Actions tab)
-# it also compares the publications with Crossref and checks the external links.
+# it also compares the publications with Crossref, looks in Crossref for new ones, and checks
+# the external links.
 # GitHub e-mails the repository owner when a run fails.
 name: Site checks
 
@@ -39,7 +40,8 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           # DOIs are checked against Crossref below; publishers, LinkedIn, Google Scholar,
-          # Google Maps and Binder turn automated visitors away, which would show up as broken links.
+          # Google Maps, Binder and Confit (conference pages) turn automated visitors away, at least
+          # some of the time, which would show up as broken links.
           # --root-dir lets lychee resolve the site's root-relative links (/research/ and so on).
           args: >-
             --no-progress --max-concurrency 4 --timeout 30 --max-retries 2
@@ -47,7 +49,7 @@ jobs:
             --accept '200..=299,429'
             --exclude '^https://doi\.org/' --exclude 'pubs\.acs\.org' --exclude 'pubs\.rsc\.org'
             --exclude 'linkedin\.com' --exclude 'scholar\.google' --exclude 'fonts\.(googleapis|gstatic)\.com'
-            --exclude 'google\.com/maps' --exclude 'mybinder\.org'
+            --exclude 'google\.com/maps' --exclude 'mybinder\.org' --exclude 'confit\.atlas\.jp'
             --exclude '^https://hervoe\.dk/'
             'public/**/*.html'
           fail: true
@@ -59,3 +61,6 @@ jobs:
       - uses: actions/checkout@v7
       - name: Compare the publications with Crossref
         run: python3 tools/check_pubs.py
+      - name: Look for new publications in Crossref
+        if: ${{ !cancelled() }}
+        run: python3 tools/find_new_pubs.py
